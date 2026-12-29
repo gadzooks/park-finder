@@ -34,7 +34,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .land{position:absolute;inset:auto 0 0;width:100%;height:min(72%,400px);z-index:-1}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
 .me{min-width:0}#who-button{display:flex;align-items:center;gap:6px;max-width:180px;padding-block:4px}#who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who-button svg{flex:none}
-#open-pack .tick{display:none}
+#who-button{position:relative}
 /* Tabs drawn as a mountain range. The chosen one is the tallest, darkest peak, with snow on top */
 .peaks{display:flex;align-items:end;max-width:560px;padding-inline:14px;border-bottom:5px solid var(--near)}
 .peaks button{position:relative;isolation:isolate;flex:1 1 0;min-height:78px;border:0;background:none;padding:40px 0 3px;color:var(--sand);font-size:16px;font-weight:800;line-height:1.1}
@@ -82,7 +82,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
   </svg>
   <div class="wrap">
     <div class="top"><h1><a href="#" id="home">National park finder</a></h1><div class="pair me">
-      <button class="plain" id="who-button"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" hidden><path d="M8 9h14M11 8.500q0-5 4-5t4 5z" fill="var(--hot)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="11.500" r="3" fill="#d99a6c"/><rect x="5.500" y="14" width="6" height="9" rx="2.500" fill="var(--hot)"/><path d="M15 16v6M15 22l-4 7M15 22l5 7M15 17l7 3" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M23 13v16" stroke="#a9713f" stroke-width="2" stroke-linecap="round"/></svg><span id="who-name"></span></button></div></div>
+      <button class="plain" id="who-button"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M8 9h14M11 8.500q0-5 4-5t4 5z" fill="var(--hot)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="11.500" r="3" fill="#d99a6c"/><rect x="5.500" y="14" width="6" height="9" rx="2.500" fill="var(--hot)"/><path d="M15 16v6M15 22l-4 7M15 22l5 7M15 17l7 3" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M23 13v16" stroke="#a9713f" stroke-width="2" stroke-linecap="round"/></svg><span id="who-name"></span><b id="pack-count"></b></button></div></div>
     <nav class="tabs peaks" aria-label="Ways to find a park"><button data-view="quiz">Quiz</button><button data-view="find">Search</button><button data-view="map">Map</button><button data-view="month">Months</button></nav>
     <div class="quiz" id="quiz"></div>
     <div class="cover" id="park-hero" hidden><div class="nav"><button class="plain" id="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button><div class="step"><button class="plain" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="step-n"></span><button class="plain" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="flank"><div id="park-pack"></div><div id="park-sign"></div><button class="side" id="to-visits"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="3" width="13" height="5" rx="2.500" fill="var(--hot)"/><path d="M11 7h11v13l9 4q4 2 4 6v2H9z" fill="var(--wood)"/><path d="M14 11h6M14 15h6M14 19h7" stroke="var(--sand)" stroke-width="2" stroke-linecap="round"/><rect x="7" y="31" width="30" height="5" rx="2.500" fill="var(--ink)"/></svg><span>Log visit</span></button></div></div>
@@ -151,12 +151,31 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
 @media(min-width:520px){.many button{flex-basis:30%}}
 footer{color:var(--soft);font-size:14px;margin-top:44px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 140px}
-/* The dock: a wooden plank floating at the bottom with the three main places */
+/* The dock: a wooden plank floating at the bottom with the three main jobs */
 .dock{position:fixed;z-index:5;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 24px));margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:20px;background:var(--wood);box-shadow:0 6px 20px #0006}
 .dock button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;border:0;border-radius:15px;background:none;color:var(--sand);font-size:14px;font-weight:700;line-height:1.1;padding:4px}
 .dock i{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--hot);transition:translate .15s}.dock svg{width:26px;height:26px}
 .dock button:hover i{translate:0 -3px}.dock [aria-current=page]{background:color-mix(in srgb,var(--sand) 22%,transparent)}.dock [aria-current=page] i{box-shadow:0 0 0 3px var(--hot)}
-#pack-count{position:absolute;top:2px;left:calc(50% + 8px);min-width:22px;border-radius:11px;background:var(--hot);color:var(--on);font-size:13px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px var(--wood)}
+#pack-count{position:absolute;top:-6px;left:24px;min-width:22px;border-radius:11px;background:var(--hot);color:var(--on);font-size:13px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}#pack-count:empty{display:none}
+/* Add from photos: a trail of numbered blazes, each saying where the work happens */
+.how h2{font-size:clamp(32px,9vw,44px);outline:0;margin-top:0!important}.how>.soft{font-size:17px}
+.steps{list-style:none;margin:24px 0 0;padding:0}
+.steps>li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding-bottom:28px}
+.steps>li::before{content:"";position:absolute;left:20px;top:50px;bottom:4px;border-left:4px dotted var(--line)}.steps>li:last-child::before{display:none}
+.blaze{display:grid;place-content:center;width:44px;height:44px;border-radius:10px;border:3px solid var(--soft);background:var(--bg);color:var(--soft);font-size:21px;font-weight:800;rotate:-5deg;transition:background .2s}
+.steps .done .blaze{border-color:var(--near);background:var(--near);color:var(--sand)}.steps .now .blaze{border-color:var(--hot);background:var(--hot);color:var(--on)}
+[data-look=night] .steps .done .blaze{border-color:var(--far);background:var(--far)}
+.steps h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:21px;padding-top:9px}
+.steps li>div>*+*{margin-top:10px}.steps li>div>p:not([class]){color:var(--soft)}.steps .note{min-height:0;color:var(--ink);font-weight:600}
+.where{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:2px 10px 2px 6px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;line-height:1.5}
+.where svg{width:16px;height:16px;flex:none}.where.up{background:var(--wood);color:var(--sand)}
+.read{display:grid;margin:0;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.read div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px}.read div+div{border-top:1px solid var(--line)}
+.read dt{font-weight:600}.read dd{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--hot)}.read .no{background:var(--card)}.read .no dt,.read .no dd{color:var(--soft);font-weight:400}
+.split{display:grid;gap:10px;margin-top:12px}.split>div{border-radius:16px;padding:16px}.split h4{margin:0 0 6px;font-size:18px}.split ul{margin:0;padding-left:20px}.split p{margin-top:8px;font-size:14px}
+.split .on{background:var(--card)}.split .up{background:var(--wood);color:var(--sand)}
+.split .go{justify-self:center;display:flex;align-items:center;gap:6px;padding:4px 14px!important;border:2px dashed var(--soft);font-size:14px;font-weight:700;color:var(--soft)}.split .go svg{width:18px;height:18px;rotate:90deg}
+@media(min-width:640px){.split{grid-template-columns:1fr auto 1fr;align-items:center}.split>.on,.split>.up{align-self:stretch}.split .go{flex-direction:column;border:0}.split .go svg{rotate:0deg}}
 </style>
 <main class="wrap log">
   <section id="quiz-parks"><p class="hint" id="hint" role="status"></p><div class="grid small" id="near"></div></section>
@@ -171,12 +190,39 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
     <div id="book"></div>
     <div id="friend-packed"><h3 class="sub">In their backpack</h3><div class="grid" id="friend-pack"></div></div>
     <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-more">See an example</button></p></section>
+  <section id="photos" class="pass how" hidden>
+    <p class="kick">ADD TO PASSPORT</p><h2 id="photos-name" tabindex="-1">Turn your photos into visits</h2>
+    <p class="soft">Your phone finds the parks in your photos. The photos never leave it. Only the park and the date of the trips you pick are saved.</p>
+    <ol class="steps" id="steps">
+      <li><b class="blaze">1</b><div><h3>Pick photos <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
+        <p>Choose photos from your park trips, as many as you like. Whole albums are fine: photos taken outside parks are skipped.</p>
+        <input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label></div></li>
+      <li><b class="blaze">2</b><div><h3>Read the day and place <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
+        <p>Your browser opens the notes your camera saved with each photo and reads two things.</p>
+        <dl class="read"><div><dt>Day it was taken</dt><dd>Used</dd></div><div><dt>Where it was taken (GPS)</dt><dd>Used</dd></div><div class="no"><dt>Time of day</dt><dd>Ignored</dd></div><div class="no"><dt>The picture, camera and people</dt><dd>Not read</dd></div></dl>
+        <p class="note" id="photo-note" role="status"></p></div></li>
+      <li><b class="blaze">3</b><div><h3>Match to parks <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
+        <p>It downloads the outline of every park, made from the Park Service’s public maps, and checks each place against them. A photo within 1 km of a park’s edge counts. Photos in the same park with no more than two days between them make one trip.</p>
+        <p class="note" id="photo-found" role="status"></p></div></li>
+      <li><b class="blaze">4</b><div><h3>Choose what to keep <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
+        <p>You see each trip it found. Untick any you don’t want. A trip already in your passport is marked, and one that matches a rough date, like “2019”, replaces it.</p>
+        <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul><button class="main" id="photo-add" hidden></button></div></li>
+      <li><b class="blaze">5</b><div><h3>Save the visits <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span></h3>
+        <p>Only now does anything leave your phone: the park and the trip’s first day, like “Zion, 12 May 2024”. That’s the same as logging a visit by hand. If you aren’t signed in, it asks you to make an account first.</p></div></li>
+    </ol>
+    <h3 class="sub">What stays and what’s saved</h3>
+    <div class="split">
+      <div class="on"><h4>Stays on your phone</h4><ul><li>The photos</li><li>Where each one was taken</li><li>The time of day</li><li>Photos taken outside parks</li><li>Trips you untick</li></ul></div>
+      <p class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Park and date only</p>
+      <div class="up"><h4>Saved to your account</h4><ul><li>The park</li><li>The trip’s first day</li></ul><p>You can remove any visit on the park’s page.</p></div>
+    </div>
+  </section>
   <article id="park" hidden><div id="park-body"></div></article>
   <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service.</footer>
 </main>
 <nav class="dock" aria-label="Main">
   <button id="dock-find"><i><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="14.500" y="3" width="3" height="26" rx="1.500" fill="var(--ink)"/><path d="M6 6h16l4 3.500-4 3.500H6z" fill="var(--hot)"/><path d="M26 16H10l-4 3.500 4 3.500h16z" fill="var(--ink)"/></svg></i><span>Find</span></button>
-  <button id="open-pack"><i></i><span>Backpack</span><b id="pack-count">0</b></button>
+  <button id="dock-photos"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9l2-4h6l2 4z" fill="var(--ink)"/><rect x="3" y="8" width="26" height="19" rx="4" fill="var(--ink)"/><circle cx="16" cy="17.500" r="6.500" fill="var(--bg)"/><path d="M11 21l3-4.500 2 2.500 1.500-1.500 3.500 3.500z" fill="var(--hot)"/><circle cx="24.500" cy="12" r="1.500" fill="var(--bg)"/></svg></i><span>Add to passport</span></button>
   <button id="dock-pass"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 44L24 24L32 33L40 20L52 44Z" fill="currentColor"/><circle cx="44" cy="17" r="4" fill="currentColor"/></svg></i><span>Passport</span></button>
 </nav>
 
@@ -201,9 +247,11 @@ dialog form{display:flex;flex-wrap:wrap;gap:8px}dialog form input{flex:1 1 170px
 .looks label{display:block;cursor:pointer;border-radius:10px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--line);font-weight:600}
 .looks label:has(:checked){border-color:var(--hot)}.looks input{min-height:0;margin:0 8px 0 0;accent-color:var(--hot)}
 .looks i{display:block;height:52px;background:linear-gradient(172deg,var(--sky) 0 30%,var(--glow) 30% 48%,var(--far) 48% 62%,var(--mid) 62% 80%,var(--near) 80%)}.looks span{display:block;padding:8px 10px}
+.bagrow{display:grid;grid-template-columns:48px minmax(0,1fr) 22px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px 8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:left}
+.bagrow:hover{border-color:var(--hot)}.bagrow i svg{display:block;width:48px;height:48px}.bagrow b{display:block;font-size:18px}.bagrow small{display:block;color:var(--soft);font-size:14px}.bagrow .tick{display:none}
 .pickfile{display:inline-grid;place-content:center;justify-self:start;min-height:48px;cursor:pointer}
 #photo-files{position:absolute;opacity:0;width:1px;height:1px}#photo-files:focus-visible+label{outline:3px solid var(--hot);outline-offset:3px}
-.trips li{padding:0}.trips label{display:grid;grid-template-columns:24px 64px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 0;cursor:pointer}
+.trips{list-style:none;margin:0;padding:0}.trips li{padding:0;border-bottom:1px solid var(--line)}.trips label{display:grid;grid-template-columns:24px 64px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 0;cursor:pointer}
 .trips input{width:22px;height:22px;margin:0;accent-color:var(--hot)}.trips svg{width:64px;display:block}.trips small{display:block;color:var(--soft);font-size:14px}.trips input:disabled~*{opacity:.6}
 .share{display:grid;gap:10px}.share .row{justify-content:start}.share-link{display:flex;gap:8px}
 .share-link input{flex:1;min-width:0;min-height:44px;font-size:16px;padding-inline:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -211,6 +259,7 @@ code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10
 </style>
 <dialog id="prefs" aria-labelledby="prefs-name"><section>
   <div class="bartop"><h2 id="prefs-name">Settings</h2><button class="plain" data-close>Close</button></div>
+  <button class="bagrow" id="open-pack"><i></i><span><b>Your backpack</b><small id="pack-sum"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <p class="soft" id="who"></p><button id="account-button"></button><p class="err" id="who-error" role="alert"></p>
   <fieldset class="looks" id="looks"><legend>Theme</legend></fieldset>
 </section></dialog>
@@ -223,13 +272,6 @@ code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10
 <dialog id="pack" aria-labelledby="pack-name"><section>
   <div class="bartop"><h2 id="pack-name">Your backpack</h2><button class="plain" data-close>Close</button></div>
   <div class="bag"><p id="pack-note"></p><div class="patches" id="patches"></div><div class="pocket"><button class="main" id="pick">Pick my next trip</button></div></div>
-</section></dialog>
-<dialog id="photos" aria-labelledby="photos-name"><section>
-  <div class="bartop"><h2 id="photos-name">Add visits from photos</h2><button class="plain" data-close>Close</button></div>
-  <p class="soft">Pick photos from your park trips. This reads when and where each one was taken, here on your device. The photos aren’t uploaded.</p>
-  <input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label>
-  <p id="photo-note" role="status"></p><p class="err" id="photo-error" role="alert"></p>
-  <button class="main" id="photo-add" hidden></button><ul class="trips" id="photo-trips"></ul>
 </section></dialog>
 <dialog id="account" aria-labelledby="account-name"><section>
   <div class="bartop"><h2 id="account-name">Create an account to log visits</h2><button class="plain" data-close>Close</button></div>
@@ -444,7 +486,7 @@ function status(){
   $('who').textContent=PREVIEW?(me?`Signed in as ${me.name}. This is a preview, so everything stays in this browser.`:'This is a preview, so accounts are pretend and everything stays in this browser.')
     :me?`Signed in as ${me.name}. `+(online&&!queue.length?'Visits, backpack and theme are saved to your account.':'Some changes are only on this device and will save when you’re back online.')
     :'Your backpack and theme are saved in this browser. Create an account to log visits and open them anywhere.';
-  $('who-name').textContent=me?me.name:'Sign in';$('who-button').querySelector('svg').toggleAttribute('hidden',!me);$('who-button').setAttribute('aria-label',me?`${me.name}: account and theme`:'Sign in, or change the theme');
+  drawWho();
   $('prefs-name').textContent=me?'Your account':'Settings';$('account-button').textContent=me?'Sign out':'Create account or sign in';$('account-button').className=me?'plain':'main';drawShare();
   if(friendOn&&friend?.mine)loadFriend('passport')}
 function drawShare(){const on=!!shareCode;$('share-on').hidden=$('share-stop').hidden=!on;$('share-link').value=on?`${location.origin}/#share/${shareCode}`:'';$('share-send').textContent='Share';
@@ -485,15 +527,15 @@ function drawQuiz(focus){
   drawList();if(focus){$('quiz').querySelector('h2').focus({preventScroll:true});scrollTo(0,0)}
 }
 const card=(p,pack)=>{const d=datesOf(p);return`<div class="card"><button data-open="${p.id}" aria-label="${p.name}, ${p.state}${d.length?', visited '+plural(d.length,'time'):''}">${sign(p)}${pack?`<span>${p.state}</span>`:''}${d.length?`<span><b>${pack?last(d):'Visited'}</b></span>`:''}</button>${pack?packButton(p):''}</div>`};
-let view='quiz',parkNow=null,backTo=0,inside=false;
-const showView=()=>{const fr=friendOn,p=parkNow||fr,f=view!=='quiz';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));$('friend').hidden=!fr;
+let view='quiz',parkNow=null,backTo=0,inside=false,photosOn=false;
+const showView=()=>{const fr=friendOn,ph=photosOn,p=parkNow||fr||ph,f=view!=='quiz';$('photos').hidden=!ph;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));$('friend').hidden=!fr;
   $('quiz').hidden=$('quiz-parks').hidden=p||f;$('find-parks').hidden=p||!f;$('finder').hidden=p||view!=='find';$('map').hidden=p||view!=='map';$('months').hidden=p||view!=='month';$('park').hidden=$('park-hero').hidden=!parkNow;document.querySelector('.tabs').hidden=!!p;
-  $('dock-find').setAttribute('aria-current',p?'false':'page');$('dock-pass').setAttribute('aria-current',fr&&friend?.mine?'page':'false');document.title=(parkNow?parkNow.name+' · ':fr?(friend?.mine?'Your passport · ':friend?.name?friend.name+'’s passport · ':''):'')+'National park finder';$('icon').href=icon(parkNow)};
-function setView(v){view=v;if(parkNow||friendOn){backTo=0;location.hash=''}else showView();drawList();if(v==='find')$('search').focus({preventScroll:true})}
-function route(){const h=location.hash,sh=h.match(/^#(passport(?:\/sample)?|share\/[\w-]{16})$/)?.[1],p=PARKS.find(p=>'#'+p.id===h)||null,was=parkNow,wasFriend=friendOn;
+  $('dock-find').setAttribute('aria-current',p?'false':'page');$('dock-pass').setAttribute('aria-current',fr&&friend?.mine?'page':'false');$('dock-photos').setAttribute('aria-current',ph?'page':'false');document.title=(parkNow?parkNow.name+' · ':ph?'Add to passport · ':fr?(friend?.mine?'Your passport · ':friend?.name?friend.name+'’s passport · ':''):'')+'National park finder';$('icon').href=icon(parkNow)};
+function setView(v){view=v;if(parkNow||friendOn||photosOn){backTo=0;location.hash=''}else showView();drawList();if(v==='find')$('search').focus({preventScroll:true})}
+function route(){const h=location.hash,sh=h.match(/^#(passport(?:\/sample)?|share\/[\w-]{16})$/)?.[1],p=PARKS.find(p=>'#'+p.id===h)||null,was=parkNow,wasFriend=friendOn,wasPhotos=photosOn;
   if(p&&!was){backTo=scrollY;const l=friendOn?friend.seen||[]:view==='quiz'?nearList:shownList;order=l.includes(p)?l:PARKS}
-  friendOn=!!sh;if(sh&&(sh!==friend?.key||sh==='passport'))loadFriend(sh);
-  if(p&&!order.includes(p))order=PARKS;parkNow=p;if(p){drawPark(p);drawStep()}showView();scrollTo(0,p||(sh&&!wasFriend)?0:was?backTo:scrollY);if(p&&inside)$('park-name').focus({preventScroll:true});
+  photosOn=h==='#photos';if(photosOn&&!wasPhotos)openPhotos();friendOn=!!sh;if(sh&&(sh!==friend?.key||sh==='passport'))loadFriend(sh);
+  if(p&&!order.includes(p))order=PARKS;parkNow=p;if(p){drawPark(p);drawStep()}showView();scrollTo(0,p||(sh&&!wasFriend)||(photosOn&&!wasPhotos)?0:was?backTo:scrollY);if(p&&inside)$('park-name').focus({preventScroll:true});
   if(p&&slide&&!matchMedia('(prefers-reduced-motion:reduce)').matches)[$('park-sign'),$('park-body')].forEach(el=>el.animate({translate:[`${slide*48}px 0`,'0 0'],opacity:[0,1]},{duration:240,easing:'ease-out'}));slide=0}
 // Previous and next park, in the order of the list the person came from
 const near=d=>{const i=order.indexOf(parkNow);return order[(i+d+order.length)%order.length]};
@@ -585,7 +627,7 @@ function drawList(){
   $('list-title').textContent=view==='map'&&st?`Parks in ${st.name}`:view==='month'?`Best in ${MONTHS.find(m=>m[0]===month)[1]}`:'All parks';drawMap();
   const list=PARKS.filter(p=>where(p)&&q.split(/\s+/).every(w=>p.words.includes(w))&&(show==='all'||(show==='packed'?todo.has(p.id):(show==='visited')===!!seen(p))));
   const n=PARKS.filter(p=>!p.extra&&seen(p)).length;
-  $('count').textContent=`${n} of 64 parks visited`;$('bar').style.width=n/64*100+'%';$('pack-count').textContent=todo.size;$('open-pack').setAttribute('aria-label',`Backpack, ${plural(todo.size,'park')}`);
+  $('count').textContent=`${n} of 64 parks visited`;$('bar').style.width=n/64*100+'%';drawWho();
   $('note').textContent=!list.length?(q?'Nothing matches that search here.':show==='visited'?'No visits logged here yet. Pick a park to add one.':show==='packed'?'Nothing packed here yet. Tap “Pack” on a park.':'You have visited every park here.'):plural(list.length,'place')+(q?' found':' to explore');
   $('clear').hidden=!(q||show!=='all');
   document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===show));
@@ -625,29 +667,35 @@ function drawPark(p){
 let kit=null,trips=[];
 const loadKit=()=>kit??=Promise.all([import('/photos.js'),fetch('/bounds.json').then(r=>{if(!r.ok)throw Error(r.statusText);return r.json()})]).catch(e=>{kit=null;throw e});
 const span=t=>{const d=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).formatRange(d(t.from),d(t.to))};
-function openPhotos(){$('photo-note').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;$('photos').showModal();loadKit().catch(()=>{})}
+// Light the blazes: the ones before n are done, n is where the person is now
+const stepTo=n=>$('steps').querySelectorAll(':scope>li').forEach((l,i)=>{l.className=i<n-1?'done':i===n-1?'now':''});
+function openPhotos(){$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;trips=[];stepTo(1);loadKit().catch(()=>{})}
 async function readPhotos(files){const n=files.length;if(!n)return;
-  $('photo-trips').innerHTML='';$('photo-add').hidden=true;$('photo-error').textContent='';$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
+  openPhotos();stepTo(2);$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
   try{const [m,bounds]=await loadKit(),f=await m.readAll(files,bounds,d=>{if(d%10===0)$('photo-note').textContent=`Read ${d} of ${n}…`});
     trips=m.plan(f.trips,visits).filter(t=>PARKS.some(p=>p.id===t.park));
-    const skip=[['Not in a park',f.outside],['No location',f.noPlace],['No date',f.noDate]].filter(x=>x[1]).map(x=>x.join(': ')).join('. ');
-    $('photo-note').textContent=(f.noPlace===n?'None of these photos had a location. Some phones remove it when a website asks for photos. Try picking them from Files, or from a computer.'
-      :trips.length?`Found ${plural(trips.length,'trip')} in ${plural(n,'photo')}.`:'None of these photos were taken in a national park.')+(skip&&f.noPlace<n?` ${skip}.`:'');
+    if(f.noPlace===n){$('photo-note').textContent='None of these photos had a location. Some phones remove it when a website asks for photos. Try picking them from Files, or from a computer.';return}
+    const skip=[['no location',f.noPlace],['no date',f.noDate]].filter(x=>x[1]).map(x=>`${x[1]} with ${x[0]}`).join(', ');
+    $('photo-note').textContent=`Read ${plural(n,'photo')}.`+(skip?` Skipped ${skip}.`:'');
+    $('photo-found').textContent=(trips.length?`Found ${plural(trips.length,'trip')}.`:'None of these photos were taken in a national park.')+(f.outside?` ${f.outside} taken outside parks.`:'');
     $('photo-trips').innerHTML=trips.map((t,i)=>{const p=PARKS.find(p=>p.id===t.park),done=t.state==='logged';
       return `<li><label><input type="checkbox" data-trip="${i}" ${done?'disabled':'checked'}>${sign(p)}<span><b>${p.name}</b><small>${span(t)} · ${plural(t.photos,'photo')}</small><small>${done?'Already in your passport':t.old?`Replaces “${nice(t.old)}”`:'New visit'}</small></span></label></li>`}).join('');
-    countPhotos()}
-  catch{$('photo-note').textContent='';$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
+    stepTo(trips.length?4:3);countPhotos();$('steps').children[2].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  catch{$('photo-note').textContent='';stepTo(1);$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
 function countPhotos(){const k=$('photo-trips').querySelectorAll('input:checked').length;$('photo-add').hidden=!trips.length;$('photo-add').disabled=!k;$('photo-add').textContent=k?`Add ${plural(k,'visit')}`:'Pick a trip to add'}
 async function addTrips(){const [m]=await loadKit(),pick=[...$('photo-trips').querySelectorAll('input:checked')].map(c=>trips[+c.dataset.trip]);
   // Plan again against the visits as they are now: signing in may have loaded more
   const save=()=>{holding=true;for(const t of m.plan(pick,visits)){if(t.state==='logged')continue;const p=PARKS.find(p=>p.id===t.park);if(t.old)setVisit(p,t.old,false);addVisit(p,t.from)}holding=false;change();location.hash='passport'};
-  $('photos').close();if(me)save();else askAccount(save)}
+  stepTo(5);if(me)save();else askAccount(save)}
 
 function askAccount(then=null){waiting=then;$('account-error').textContent='';$('account-name').textContent=then?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
+// The account button carries the backpack: its count sits on the hiker's pack
+function drawWho(){const n=todo.size;$('who-name').textContent=me?me.name:'Sign in';$('pack-count').textContent=n||'';$('pack-sum').textContent=n?plural(n,'park')+' packed':'Empty for now';
+  $('who-button').setAttribute('aria-label',(me?`${me.name}: account, backpack and theme`:'Sign in, backpack and theme')+(n?`. ${plural(n,'park')} packed`:''))}
 function drawPack(){const l=PARKS.filter(p=>todo.has(p.id));
   $('pack-note').textContent=l.length?plural(l.length,'park')+' packed for someday':'Empty for now. Tap “Pack” on any park you want to see.';$('pick').hidden=!l.length;$('pick').parentNode.hidden=!l.length;
   $('patches').innerHTML=l.map(p=>`<div><button data-open="${p.id}" aria-label="Open ${p.name}">${sign(p)}</button><button class="out" data-pack="${p.id}" aria-label="Take ${p.name} out">Take out</button></div>`).join('')}
-function fly(b){const a=(b.closest('.card,.end')||(b.closest('#park-hero')?$('park-sign'):b)).querySelector('svg'),to=$('open-pack').getBoundingClientRect();if(!a||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function fly(b){const a=(b.closest('.card,.end')||(b.closest('#park-hero')?$('park-sign'):b)).querySelector('svg'),to=$('who-button').querySelector('svg').getBoundingClientRect();if(!a||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const r=a.getBoundingClientRect(),c=a.cloneNode(true);c.classList.add('fly');Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});document.body.append(c);
   c.animate({transform:['none',`translate(${to.left+to.width/2-r.left-r.width/2}px,${Math.max(to.top,-90)-r.top-r.height/2}px) scale(.12) rotate(20deg)`]},{duration:550,easing:'ease-in'}).onfinish=()=>c.remove()}
 
@@ -685,8 +733,8 @@ let touch=null;const busyNow=e=>document.querySelector('dialog[open]')||e.target
 addEventListener('touchstart',e=>{const t=e.touches[0];touch=parkNow&&e.touches.length===1&&!busyNow(e)&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
 addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-touch[2]<700)step(dx<0?1:-1);touch=null},{passive:true});
 addEventListener('keydown',e=>{if(parkNow&&/^Arrow(Left|Right)$/.test(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!busyNow(e))step(e.key==='ArrowRight'?1:-1)});addEventListener('hashchange',route);history.scrollRestoration='manual';
-$('open-pack').onclick=()=>{drawPack();$('pack').showModal()};
-$('book-photos').onclick=openPhotos;$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=countPhotos;$('photo-add').onclick=addTrips;
+$('open-pack').onclick=()=>{$('prefs').close();drawPack();$('pack').showModal()};
+$('book-photos').onclick=$('dock-photos').onclick=()=>{location.hash='photos'};$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=countPhotos;$('photo-add').onclick=addTrips;
 $('pick').onclick=()=>{const l=PARKS.filter(p=>todo.has(p.id));openPark(l[Math.random()*l.length|0])};
 $('account-button').onclick=async()=>{if(!me){$('prefs').close();return askAccount()}try{await signOut()}catch(e){$('who-error').textContent=e.message}};
 const attempt=async(...a)=>{const bs=$('account').querySelectorAll('button');$('account-error').textContent='';bs.forEach(b=>b.disabled=true);try{await signIn(...a)}catch(e){$('account-error').textContent=e.message}bs.forEach(b=>b.disabled=false)};

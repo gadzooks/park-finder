@@ -33,8 +33,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   National Park Service logo or arrowhead, and keep the "not affiliated" line in the footer.
 - Answers are arrow-shaped buttons. Park signs sit directly under them, and any can be tapped at any
   time. There are Back and Start over buttons, not a breadcrumb trail (it confused people).
-- The title goes home (the quiz). A wooden dock floats at the bottom with the two main jobs and the
-  backpack: Find, Backpack (with its count) and Passport. The backpack is a pop-up, not a page.
+- The title goes home (the quiz). A wooden dock floats at the bottom with the three main jobs: Find,
+  Add to passport (`#photos`, it reads photos but never adds them) and Passport. The backpack lives in the account menu and is a pop-up, not a page.
 - Find has sub-tabs Quiz, Search, Map and Months, shown only on Find. They and the passport's looks
   (`.peaks`) are drawn as a mountain range: the chosen one is the tallest peak, with snow. Search covers name,
   state, scenery, quiz answers and what makes a park special. Map is a tile map (one square per
@@ -46,12 +46,15 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   year-round for different things. `*` in `guide.js` marks the best ones. Say so when a season is unsafe.
 - The to-do list is a backpack: "Pack", "Packed", "Pick my next trip". On a park page, Pack and
   Log visit are icon buttons on either side of the sign.
-- The account button at the top right (hiker icon and name, or "Sign in") opens settings: account and
-  theme. The passport (`#passport`, from the dock) shows visits
+- The account button at the top right (hiker icon and name, or "Sign in") carries the backpack's count
+  on the hiker's pack, and packed parks fly into it. It opens settings: backpack, account and theme. The passport (`#passport`, from the dock) shows visits
   grouped by year, newest first, in three looks they can switch between (Trail, Stamp book, Years),
   saved in the browser. Busy years get their own layout in each look: a fanned deck, a crowded
   page of stamps, or a row to swipe. `#passport/sample` is an example with made-up trips.
 - Add from photos and Share sit at the top of your own passport. Signed out, it asks for an account.
+- Add from photos (`#photos`) is a page of five numbered steps drawn as trail blazes that light up as the
+  person goes. Each step says where it happens ("On your phone" or "Sent to your account"), and the page
+  ends with what stays on the phone and what is saved. Keep that page true if the photo code changes.
 - "Add from photos" reads each photo's date and GPS position in the browser. Photos are
   never uploaded. Photos within 1 km of a park's edge count, and photos in the same park with at most
   two days between them make one trip, saved as an exact date (its first day). A trip near a logged
