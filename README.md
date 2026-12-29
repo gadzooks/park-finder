@@ -41,13 +41,15 @@ That creates the R2 bucket and two rules that clear out used sign-in data. Then:
 | Production | https://nps.weekendwanderings.com | `park-finder` |
 
 QA has its own accounts and visits, so nothing done there touches real data. Every push to `main`
-deploys to QA, checks the site, then deploys to production (`.github/workflows/deploy.yml`).
+deploys to QA, checks QA, then deploys to production (`.github/workflows/deploy.yml`).
 
 Set it up once:
 
 1. On your computer, create QA: `npm run setup:qa`, then `npm run deploy:qa`.
-2. In Cloudflare, create an API token from the "Edit Cloudflare Workers" template, limited to this
-   account and the `weekendwanderings.com` zone.
+2. In Cloudflare, create an API token from the "Edit Cloudflare Workers" template. Under Account
+   resources include this account, and under Zone resources include the `weekendwanderings.com`
+   zone. It needs both: a token with only the zone's "Workers Editor" permission fails with "No
+   access to the specified service".
 3. In GitHub, under Settings > Secrets and variables > Actions, add `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID`.
 4. In GitHub, under Settings > Environments, create `production` and add yourself under Required
@@ -63,7 +65,8 @@ Recording a visit needs an account. The quiz, search, themes and backpack don't,
 filled before signing up moves into the account.
 
 - **Changing the web address locks out every existing account**, because passkeys are tied to it.
-  The `workers.dev` address is turned off so nobody signs up on the wrong one.
+  The `workers.dev` address is turned off in production so nobody signs up on the wrong one. QA
+  has it on only so the deploy check can get past Bot Fight Mode on the domain.
 - There is no recovery by email. Someone who loses their passkey loses access to the account.
 
 ## Change things

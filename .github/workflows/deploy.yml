@@ -25,8 +25,12 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: echo "$GITHUB_SHA" > public/version.txt
-      - run: npm run "deploy:$GITHUB_JOB"
-      - run: bash scripts/check.sh "$GITHUB_JOB" "$GITHUB_SHA"
+      # Bot Fight Mode challenges GitHub's runners on our domain, so check QA on its workers.dev address.
+      # Production has no workers.dev address (passkeys), and runs the build QA just passed, so it isn't checked.
+      - run: npm run "deploy:$GITHUB_JOB" | tee deploy.log
+        shell: bash
+      - if: github.job == 'qa'
+        run: bash scripts/check.sh "$(grep -oEm1 'https://[a-z0-9.-]+\.workers\.dev' deploy.log || echo "$GITHUB_JOB")" "$GITHUB_SHA"
 
   production:
     needs: qa

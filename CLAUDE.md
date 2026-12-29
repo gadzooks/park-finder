@@ -60,7 +60,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 ## Deploying
 
 - Never deploy to production by hand when a push will do. A push to `main` deploys QA, runs
-  `scripts/check.sh`, then production, which waits for approval if reviewers are set.
+  `scripts/check.sh` on QA's `workers.dev` address, then production (not checked), which waits
+  for approval if reviewers are set. Bot Fight Mode on the domain blocks checks from GitHub.
 - QA and production have separate Workers, R2 buckets, accounts and domains. A new binding has to be
   added in both places in `wrangler.jsonc`.
 - The workflow must not run on pull requests: the repo is public and the job holds a Cloudflare token.
