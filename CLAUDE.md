@@ -25,13 +25,16 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   National Park Service logo or arrowhead, and keep the "not affiliated" line in the footer.
 - Answers are arrow-shaped buttons. Park signs sit directly under them, and any can be tapped at any
   time. There are Back and Start over buttons, not a breadcrumb trail (it confused people).
-- Quiz and Direct search are separate tabs. Search covers name, state, scenery, quiz answers and
-  what makes a park special.
+- The tabs are Quiz, Search, Map, Months and a backpack icon with its count. Search covers name,
+  state, scenery, quiz answers and what makes a park special. Map is a tile map (one square per
+  state, plus territories) with a state list for anyone who can't tap the small tiles. Months uses
+  the best months in `guide.js` and opens on the current month.
 - Each park has its own page at `#park-id`, so it can be shared and the browser's Back button works.
-  Order: what's special, actions, best times, links, visits, quiz path.
+  Order: what's special, best times, links, visits, quiz path. Pack and Log visit sit beside the sign.
 - Best times always show all four seasons with a reason for each, because many parks are good
   year-round for different things. `*` in `guide.js` marks the best ones. Say so when a season is unsafe.
-- The to-do list is a backpack: "Pack it", "Packed", "Pick my next trip".
+- The to-do list is a backpack: "Pack", "Packed", "Pick my next trip". On a park page, Pack and
+  Log visit are icon buttons on either side of the sign.
 - A signed-in person sees a hiker icon and their name.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.

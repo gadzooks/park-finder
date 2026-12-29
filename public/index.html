@@ -31,10 +31,23 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .land{position:absolute;inset:auto 0 0;width:100%;height:min(72%,400px);z-index:-1}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
 .me{min-width:0}#who-button{display:flex;align-items:center;gap:6px;max-width:180px;padding-block:4px}#who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who-button svg{flex:none}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}#open-pack{margin-left:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}#open-pack{display:flex;align-items:center;gap:2px;margin-left:auto}#open-pack svg{width:28px;height:28px}#open-pack .tick{display:none}.tabs [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}#open-pack{margin-left:auto}
 .finder{padding-block:36px 64px}.finder input{display:block;width:min(640px,100%);margin:auto;min-height:60px;font-size:20px;padding-inline:20px;border:4px solid var(--wood);border-radius:12px}
-@media(max-width:600px){.top{flex-wrap:nowrap!important}.top h1{font-size:17px!important;flex:none;width:118px;padding:6px 10px!important}.top .plain,.tabs .plain{font-size:15px;padding-inline:11px}.tabs{gap:6px}#who-button{max-width:140px}}
+@media(max-width:600px){.top{flex-wrap:nowrap!important}.top h1{font-size:17px!important;flex:none;width:118px;padding:6px 10px!important}.top .plain{font-size:15px;padding-inline:11px}.tabs .plain{font-size:15px;padding-inline:9px}.tabs{gap:6px}#who-button{max-width:140px}}
 .back{display:flex;gap:8px;min-height:44px}#pack-count{display:inline-block;min-width:26px;border-radius:13px;background:var(--hot);color:var(--on);padding:0 6px;margin-left:4px}.top h1{font-size:20px;background:var(--wood);color:var(--sand);padding:9px 14px;border-radius:6px}
+.states{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:min(600px,100%);margin:0 auto 14px}
+.states>*{display:grid;place-content:center;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:6px;font-size:clamp(9px,2.6vw,15px);font-weight:700;line-height:1}
+.states span{background:var(--bg);color:var(--soft);opacity:.45}
+.states button{position:relative;background:var(--hot);color:var(--on);transition:scale .15s}.states button:hover{scale:1.12;z-index:1}
+.states small{font-size:.75em;font-weight:600;opacity:.85}.states [aria-pressed=true]{background:var(--wood);color:var(--sand);scale:1.15;z-index:1;box-shadow:0 0 0 2px var(--sand)}
+.states .done::after{content:"✓";position:absolute;top:-4px;right:-4px;width:1.2em;height:1.2em;border-radius:50%;background:var(--near);color:var(--sand);font-size:.8em;display:grid;place-content:center}
+#state-pick{display:block;width:min(360px,100%);margin:auto;min-height:48px;font:inherit;font-size:17px;font-weight:600;padding-inline:12px;border:3px solid var(--wood);border-radius:10px;background:var(--bg);color:var(--ink)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(640px,100%);margin:auto}
+.months button{display:grid;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;line-height:1.1;transition:translate .15s}
+.months button:hover{translate:0 -3px}.months small{font-size:13px;font-weight:400;color:var(--soft)}
+.months [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}.months [aria-pressed=true] small{color:inherit}
+@media(min-width:640px){.months{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:380px){.tabs{gap:4px}.tabs .plain{padding-inline:7px}#open-pack svg{width:24px}}
 .quiz{display:grid;justify-items:center;gap:14px;padding-block:14px 30px}
 .frame{width:min(560px,100%);background:var(--wood);padding:7px;clip-path:polygon(0 11%,100% 0,94% 100%,6% 100%);filter:none}
 .board{clip-path:polygon(0 11%,100% 0,94% 100%,6% 100%);background:linear-gradient(var(--sand) 0 78%,var(--wood) 78%);min-height:clamp(180px,26vw,230px);display:grid;grid-template-rows:78% 22%;text-align:center}
@@ -60,10 +73,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
     <div class="top"><h1>National park finder</h1><div class="pair me">
       <button class="plain" id="who-button"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" hidden><path d="M8 9h14M11 8.500q0-5 4-5t4 5z" fill="var(--hot)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="11.500" r="3" fill="#d99a6c"/><rect x="5.500" y="14" width="6" height="9" rx="2.500" fill="var(--hot)"/><path d="M15 16v6M15 22l-4 7M15 22l5 7M15 17l7 3" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M23 13v16" stroke="#a9713f" stroke-width="2" stroke-linecap="round"/></svg><span id="who-name"></span></button>
       <button class="plain" id="open-prefs">Theme</button></div></div>
-    <nav class="tabs" aria-label="Ways to find a park"><button class="plain" data-view="quiz">Quiz</button><button class="plain" data-view="find">Direct search</button><button class="plain" id="open-pack" aria-label="Backpack">Backpack <b id="pack-count">0</b></button></nav>
+    <nav class="tabs" aria-label="Ways to find a park"><button class="plain" data-view="quiz">Quiz</button><button class="plain" data-view="find">Search</button><button class="plain" data-view="map">Map</button><button class="plain" data-view="month">Months</button><button class="plain" id="open-pack" aria-label="Backpack"><b id="pack-count">0</b></button></nav>
     <div class="quiz" id="quiz"></div>
-    <div class="cover" id="park-hero" hidden><button class="plain" id="leave">Back</button><div id="park-sign"></div></div>
+    <div class="cover" id="park-hero" hidden><button class="plain" id="leave">Back</button><div class="flank"><div id="park-pack"></div><div id="park-sign"></div><button class="side" id="to-visits"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="3" width="13" height="5" rx="2.500" fill="var(--hot)"/><path d="M11 7h11v13l9 4q4 2 4 6v2H9z" fill="var(--wood)"/><path d="M14 11h6M14 15h6M14 19h7" stroke="var(--sand)" stroke-width="2" stroke-linecap="round"/><rect x="7" y="31" width="30" height="5" rx="2.500" fill="var(--ink)"/></svg><span>Log visit</span></button></div></div>
     <div class="finder" id="finder" hidden><input id="search" type="search" placeholder="Name, state, caves, desert…" aria-label="Search parks"></div>
+    <div class="finder" id="map" hidden><div class="states" id="states" role="group" aria-label="States with parks"></div><select id="state-pick" aria-label="State"></select></div>
+    <div class="finder" id="months" hidden><div class="months" id="month-pick" role="group" aria-label="Month"></div></div>
   </div>
 </header>
 
@@ -80,12 +95,15 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .card>[data-pack]{display:block;margin:6px auto 0;border:2px solid var(--line);border-radius:22px;background:var(--bg);font-size:14px;font-weight:600;padding:4px 14px}
 [data-pack][aria-pressed=true]{background:var(--wood)!important;color:var(--sand);border-color:var(--wood)!important}
 .fly{position:fixed;z-index:9;pointer-events:none}
-.grid svg,.end svg,.cover svg{display:block;width:100%;height:auto}
+.grid svg,.end svg,#park-sign svg{display:block;width:100%;height:auto}
 .grid span{display:block;font-size:14px;line-height:1.3;color:var(--soft);margin-top:4px}.grid b{color:var(--hot)}
-.cover{padding-block:14px 26px}.cover svg{width:min(340px,78vw);margin:4px auto 0}
+.cover{padding-block:14px 26px}.flank{display:grid;grid-template-columns:58px minmax(0,340px) 58px;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+.side{display:grid;justify-items:center;align-content:center;gap:2px;width:100%;min-height:86px;padding:6px 2px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:13px;font-weight:700;line-height:1.1}
+.side svg{width:38px;height:38px;transition:scale .15s}.side:hover svg{scale:1.1}.side[aria-pressed=true]{background:var(--bg)!important;color:var(--ink);border-color:var(--hot)!important}.side .tick{display:none}.side[aria-pressed=true] .tick{display:inline}.side[aria-pressed=true] svg{animation:hop .45s}
+@keyframes hop{40%{translate:0 -7px;rotate:-8deg}70%{translate:0 0;rotate:5deg}}
 #park-body{display:grid;gap:30px;padding-top:12px}#park-body>*{min-width:0}#park-body section{display:grid;gap:12px;align-content:start}
 #park-body h2{font-size:clamp(34px,9vw,52px);outline:0}#park-body h3{font-size:23px}
-.special{font-size:19px;line-height:1.45;max-width:62ch}.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.special{font-size:19px;line-height:1.45;max-width:62ch}
 .times{list-style:none;margin:0;padding:0;display:grid;gap:10px}.times li{background:var(--card);border-radius:12px;padding:12px 16px}
 .times b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px}.times small{font-size:14px;font-weight:400}.times .best{background:var(--wood);color:var(--sand)}
 .links{display:grid;gap:10px}.links a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:10px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}
@@ -93,14 +111,14 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .visits ul{list-style:none;margin:0;padding:0}.visits li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 .visits form{display:flex;flex-wrap:wrap;gap:8px}.visits form>input,.visits select{flex:1 1 170px}
 summary{cursor:pointer;font-weight:600;padding-block:10px}
-@media(min-width:640px){.times,.links{grid-template-columns:1fr 1fr}.acts{max-width:440px}}
+@media(min-width:640px){.times,.links{grid-template-columns:1fr 1fr}}
 @media(min-width:960px){#park-body{grid-template-columns:3fr 2fr;gap:36px 56px}#park-body .intro{grid-column:1/-1}}
 footer{color:var(--soft);font-size:14px;margin-top:44px}
 </style>
 <main class="wrap log">
   <section id="quiz-parks"><p class="hint" id="hint" role="status"></p><div class="grid small" id="near"></div></section>
   <section id="find-parks" hidden>
-    <div class="head"><h2>All parks</h2><div><span id="count"></span><div class="bar"><i id="bar"></i></div></div></div>
+    <div class="head"><h2 id="list-title">All parks</h2><div><span id="count"></span><div class="bar"><i id="bar"></i></div></div></div>
     <div class="tools"><button class="plain" data-show="all">All</button><button class="plain" data-show="visited">Visited</button><button class="plain" data-show="todo">Not yet</button><button class="plain" data-show="packed">Packed</button><button class="plain" id="surprise">Surprise me</button></div>
     <div class="note"><span id="note" role="status"></span><button class="plain" id="clear">Show all parks</button></div>
     <div class="grid" id="grid"></div>
@@ -271,7 +289,7 @@ Wrangell–St. Elias|Alaska|ice
 Yellowstone|Wyoming, Montana and Idaho|geyser
 Yosemite|California|waterfall
 Zion|Utah|gorge
-Cahokia Mounds|Illinois|ridges`.split('\n').map(l=>{const [name,state,art,also='']=l.split('|');return{name,state,art,also,extra:name==='Cahokia Mounds',id:fold(name).replace(/[^a-z]+/g,'-')}});
+Cahokia Mounds|Illinois|ridges`.split('\n').map(l=>{const [name,state,art,also='']=l.split('|');return{name,state,states:state.split(/, | and /),art,also,extra:name==='Cahokia Mounds',id:fold(name).replace(/[^a-z]+/g,'-')}});
 const LOOKS={trail:'Trailhead',night:'Night sky',desert:'Desert dusk',glacier:'Glacier'};
 
 function fold(s){return s.normalize('NFD').replace(/[\u0300-\u036fʻ]/g,'').toLowerCase()}
@@ -377,7 +395,8 @@ const age=w=>w.startsWith('unsure')?'0':w.replace('s','');
 const datesOf=p=>[...visits].filter(v=>v.startsWith(p.id+'/')).map(v=>v.split('/')[1]).sort((a,b)=>age(a)<age(b)?1:-1);
 const nice=w=>{const [d,n]=w.split('~'),t=d==='unsure'?'Date not sure':/s$/.test(d)?'The '+d:/^\d{4}$/.test(d)?d:(([y,m,n])=>new Date(y,m-1,n).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))(d.split('-'));return n?`${t} (trip ${n})`:t};
 const last=d=>d[0].startsWith('unsure')?(d.length>1?d.length+' visits':'Visited'):(d.length>1?d.length+' visits, last ':'Visited ')+nice(d[0].split('~')[0]).replace('The','the');
-const packLabel=p=>todo.has(p.id)?'Packed':'Pack it',packButton=(p,c='')=>`<button class="${c}" data-pack="${p.id}" aria-pressed="${todo.has(p.id)}" aria-label="${p.name}: ${todo.has(p.id)?'packed, take out of backpack':'put in backpack'}">${packLabel(p)}</button>`;
+const BAG='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 9V6q0-3 5-3t5 3v3" fill="none" stroke="var(--wood)" stroke-width="2.500"/><rect x="8" y="8" width="24" height="28" rx="8" fill="var(--hot)"/><path d="M8 19q0-11 12-11t12 11z" fill="var(--wood)"/><rect x="18" y="16" width="4" height="6" rx="1" fill="var(--sand)"/><rect x="13" y="25" width="14" height="8" rx="3" fill="var(--wood)" opacity=".45"/><g class="tick"><circle cx="31" cy="31" r="7.500" fill="var(--near)" stroke="var(--bg)" stroke-width="2"/><path d="M27.500 31l2.500 2.500 4.500-5" fill="none" stroke="var(--sand)" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+const packLabel=p=>todo.has(p.id)?'Packed':'Pack',packButton=(p,c='')=>`<button class="${c}" data-pack="${p.id}" aria-pressed="${todo.has(p.id)}" aria-label="${p.name}: ${todo.has(p.id)?'packed, take out of backpack':'put in backpack'}">${c==='side'?BAG+`<span>${packLabel(p)}</span>`:packLabel(p)}</button>`;
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function at(){let n=TREE;for(const a of trail){const hit=typeof n!=='string'&&answers(n).find(x=>x[0]===a);if(!hit){trail=[];return TREE}n=hit[1]}return n}
@@ -392,20 +411,41 @@ function drawQuiz(focus){
 }
 const card=(p,pack)=>{const d=datesOf(p);return`<div class="card"><button data-open="${p.id}" aria-label="${p.name}, ${p.state}${d.length?', visited '+plural(d.length,'time'):''}">${sign(p)}${pack?`<span>${p.state}</span>`:''}${d.length?`<span><b>${pack?last(d):'Visited'}</b></span>`:''}</button>${pack?packButton(p):''}</div>`};
 let view='quiz',parkNow=null,backTo=0,inside=false;
-const showView=()=>{const p=parkNow,f=view==='find';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));
-  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('finder').hidden=$('find-parks').hidden=p||!f;$('park').hidden=$('park-hero').hidden=!p;document.title=(p?p.name+' · ':'')+'National park finder';$('icon').href=icon(p)};
-function setView(v){view=v;if(parkNow){backTo=0;location.hash=''}else showView();if(v==='find')$('search').focus({preventScroll:true})}
+const showView=()=>{const p=parkNow,f=view!=='quiz';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));
+  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('find-parks').hidden=p||!f;$('finder').hidden=p||view!=='find';$('map').hidden=p||view!=='map';$('months').hidden=p||view!=='month';$('park').hidden=$('park-hero').hidden=!p;document.title=(p?p.name+' · ':'')+'National park finder';$('icon').href=icon(p)};
+function setView(v){view=v;if(parkNow){backTo=0;location.hash=''}else showView();drawList();if(v==='find')$('search').focus({preventScroll:true})}
 function route(){const p=PARKS.find(p=>'#'+p.id===location.hash)||null,was=parkNow;if(p&&!was)backTo=scrollY;parkNow=p;if(p)drawPark(p);showView();scrollTo(0,p?0:was?backTo:scrollY);if(p&&inside)$('park-name').focus({preventScroll:true})}
 function openPark(p){document.querySelectorAll('dialog[open]').forEach(d=>d.close());inside=true;location.hash=p.id}
+/* ---------- Map and months ---------- */
+// Tile map: code, name, column, row. Each state is one square in roughly its place.
+const STATES=`AK,Alaska,0,0;ME,Maine,11,0;WI,Wisconsin,6,1;VT,Vermont,10,1;NH,New Hampshire,11,1;WA,Washington,1,2;ID,Idaho,2,2;MT,Montana,3,2;ND,North Dakota,4,2;MN,Minnesota,5,2;IL,Illinois,6,2;MI,Michigan,7,2;NY,New York,9,2;MA,Massachusetts,10,2
+OR,Oregon,1,3;NV,Nevada,2,3;WY,Wyoming,3,3;SD,South Dakota,4,3;IA,Iowa,5,3;IN,Indiana,6,3;OH,Ohio,7,3;PA,Pennsylvania,8,3;NJ,New Jersey,9,3;CT,Connecticut,10,3;RI,Rhode Island,11,3
+CA,California,1,4;UT,Utah,2,4;CO,Colorado,3,4;NE,Nebraska,4,4;MO,Missouri,5,4;KY,Kentucky,6,4;WV,West Virginia,7,4;VA,Virginia,8,4;MD,Maryland,9,4;DE,Delaware,10,4
+AZ,Arizona,2,5;NM,New Mexico,3,5;KS,Kansas,4,5;AR,Arkansas,5,5;TN,Tennessee,6,5;NC,North Carolina,7,5;SC,South Carolina,8,5;DC,Washington DC,9,5
+OK,Oklahoma,4,6;LA,Louisiana,5,6;MS,Mississippi,6,6;AL,Alabama,7,6;GA,Georgia,8,6;HI,Hawaii,0,7;AS,American Samoa,1,7;TX,Texas,4,7;FL,Florida,9,7;VI,U.S. Virgin Islands,11,7`
+  .split(/[;\n]/).map(t=>{const [code,name,c,r]=t.split(',');return{code,name,c:+c,r:+r,parks:PARKS.filter(p=>p.states.includes(name))}});
+const MONTHS=Array.from({length:12},(_,i)=>{const d=new Date(2000,i);return[d.toLocaleString('en',{month:'short'}),d.toLocaleString('en',{month:'long'})]});
+let place='',month=MONTHS[new Date().getMonth()][0];
+const inMonth=p=>GUIDE[p.name].months.includes(month);
+$('state-pick').innerHTML='<option value="">All states</option>'+STATES.filter(s=>s.parks.length).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.code}">${s.name} (${s.parks.length})</option>`).join('');
+$('month-pick').innerHTML=MONTHS.map(([m,l])=>`<button data-month="${m}" aria-label="${l}, ${plural(PARKS.filter(p=>GUIDE[p.name].months.includes(m)).length,'park')}">${m}<small>${PARKS.filter(p=>GUIDE[p.name].months.includes(m)).length}</small></button>`).join('');
+function drawMap(){
+  $('states').innerHTML=STATES.map(s=>{const at=`style="grid-area:${s.r+1}/${s.c+1}"`,n=s.parks.length;
+    return n?`<button ${at} data-state="${s.code}" class="${s.parks.every(p=>datesOf(p).length)?'done':''}" aria-pressed="${s.code===place}" aria-label="${s.name}, ${plural(n,'park')}">${s.code}<small>${n}</small></button>`:`<span ${at} aria-hidden="true">${s.code}</span>`}).join('');
+  $('state-pick').value=place;
+  document.querySelectorAll('[data-month]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.month===month));
+}
 function drawList(){
   const n0=at(),near=new Set(typeof n0==='string'?[]:leaves(n0));
   $('hint').textContent=near.size?(trail.length?`${plural(near.size,'place')} ${near.size===1?'fits':'fit'} so far. Tap one any time.`:'Answer above, or tap any park.'):'';
   $('near').innerHTML=PARKS.filter(p=>near.has(p.name)).map(p=>card(p)).join('');
-  const q=fold($('search').value.trim()),seen=p=>datesOf(p).length;
-  const list=PARKS.filter(p=>q.split(/\s+/).every(w=>p.words.includes(w))&&(show==='all'||(show==='packed'?todo.has(p.id):(show==='visited')===!!seen(p))));
+  const q=view==='find'?fold($('search').value.trim()):'',seen=p=>datesOf(p).length,st=STATES.find(s=>s.code===place);
+  const where=p=>view==='map'?!st||p.states.includes(st.name):view==='month'?inMonth(p):true;
+  $('list-title').textContent=view==='map'&&st?`Parks in ${st.name}`:view==='month'?`Best in ${MONTHS.find(m=>m[0]===month)[1]}`:'All parks';drawMap();
+  const list=PARKS.filter(p=>where(p)&&q.split(/\s+/).every(w=>p.words.includes(w))&&(show==='all'||(show==='packed'?todo.has(p.id):(show==='visited')===!!seen(p))));
   const n=PARKS.filter(p=>!p.extra&&seen(p)).length;
   $('count').textContent=`${n} of 64 parks visited`;$('bar').style.width=n/64*100+'%';$('pack-count').textContent=todo.size;$('open-pack').setAttribute('aria-label',`Backpack, ${plural(todo.size,'park')}`);
-  $('note').textContent=!list.length?(q?'Nothing matches that search here.':show==='visited'?'No visits logged here yet. Pick a park to add one.':show==='packed'?'Nothing packed here yet. Tap “Pack it” on a park.':'You have visited every park here.'):plural(list.length,'place')+(q?' found':' to explore');
+  $('note').textContent=!list.length?(q?'Nothing matches that search here.':show==='visited'?'No visits logged here yet. Pick a park to add one.':show==='packed'?'Nothing packed here yet. Tap “Pack” on a park.':'You have visited every park here.'):plural(list.length,'place')+(q?' found':' to explore');
   $('clear').hidden=!(q||show!=='all');
   document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===show));
   $('grid').innerHTML=list.map(p=>card(p,1)).join('');
@@ -421,7 +461,7 @@ function drawPark(p){
     +g.more.map(([l,u])=>{const [by,t]=l.split(': ');return link(u,t[0].toUpperCase()+t.slice(1),by)}).join('');
   $('park-sign').innerHTML=sign(p);
   $('park-body').innerHTML=`<section class="intro"><div><h2 id="park-name" tabindex="-1">${p.name}</h2><p class="soft">${p.state}${p.extra?'. A state historic site, not counted in the 64':''}</p></div>
-    <p class="special">${g.special}</p><div class="acts"><span id="park-pack" style="display:grid"></span><button class="main" id="to-visits">Log a visit</button></div></section>
+    <p class="special">${g.special}</p></section>
   <section><h3>Best times to go</h3><ul class="times">${g.seasons.map((t,i)=>`<li class="${t.best?'best':''}"><b>${SEASONS[i][0]}${t.best?' · best':''}<small>${SEASONS[i][1]}</small></b>${t.text}</li>`).join('')}</ul>
     <p class="soft">Timing shifts from year to year. Check the official site for closures before you go.</p></section>
   <section><h3>Official site</h3><div class="links">${official}</div><h3>Blogs worth reading</h3><div class="links">${blogs}</div></section>
@@ -431,7 +471,7 @@ function drawPark(p){
   <input id="year" type="number" inputmode="numeric" min="1900" max="${y}" placeholder="Year, like 2012" required aria-label="Visit year">
   <select id="decade" aria-label="Visit decade">${Array.from({length:(y-1900)/10+1|0},(_,i)=>`<option>${(y/10|0)*10-i*10}s</option>`).join('')}</select><button class="main">Add visit</button></form></section>
   <section><details><summary>How the quiz gets here</summary><p class="soft">${p.path.slice(1).map(([q,a])=>`${q} <b>${a}</b>`).join('<br>')}</p></details></section>`;
-  refresh=()=>{$('park-pack').innerHTML=packButton(p,'plain');$('dates').innerHTML=datesOf(p).map(d=>`<li>${nice(d)}<button class="plain" data-remove="${d}" aria-label="Remove ${nice(d)}">Remove</button></li>`).join('')||'<li class="soft">No visits yet. Add as many as you like.</li>'};
+  refresh=()=>{$('park-pack').innerHTML=packButton(p,'side');$('dates').innerHTML=datesOf(p).map(d=>`<li>${nice(d)}<button class="plain" data-remove="${d}" aria-label="Remove ${nice(d)}">Remove</button></li>`).join('')||'<li class="soft">No visits yet. Add as many as you like.</li>'};
   const kind=()=>$('add').elements.kind.value,swap=()=>['date','year','decade'].forEach(k=>$(k).hidden=$(k).disabled=k!==kind());
   refresh();swap();$('add').onchange=swap;
   $('add').onsubmit=e=>{e.preventDefault();const k=kind(),when=k==='unsure'?k:$(k).value;if(me)addVisit(p,when);else askAccount([p,when])};
@@ -441,9 +481,9 @@ function drawPark(p){
 
 function askAccount(visit=null){waiting=visit;$('account-error').textContent='';$('account-name').textContent=visit?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
 function drawPack(){const l=PARKS.filter(p=>todo.has(p.id));
-  $('pack-note').textContent=l.length?plural(l.length,'park')+' packed for someday':'Empty for now. Tap “Pack it” on any park you want to see.';$('pick').hidden=!l.length;$('pick').parentNode.hidden=!l.length;
+  $('pack-note').textContent=l.length?plural(l.length,'park')+' packed for someday':'Empty for now. Tap “Pack” on any park you want to see.';$('pick').hidden=!l.length;$('pick').parentNode.hidden=!l.length;
   $('patches').innerHTML=l.map(p=>`<div><button data-open="${p.id}" aria-label="Open ${p.name}">${sign(p)}</button><button class="out" data-pack="${p.id}" aria-label="Take ${p.name} out">Take out</button></div>`).join('')}
-function fly(b){const a=(b.closest('.card,.end')||(b.closest('#park')?$('park-hero'):b)).querySelector('svg'),to=$('open-pack').getBoundingClientRect();if(!a||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function fly(b){const a=(b.closest('.card,.end')||(b.closest('#park-hero')?$('park-sign'):b)).querySelector('svg'),to=$('open-pack').getBoundingClientRect();if(!a||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const r=a.getBoundingClientRect(),c=a.cloneNode(true);c.classList.add('fly');Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});document.body.append(c);
   c.animate({transform:['none',`translate(${to.left+to.width/2-r.left-r.width/2}px,${Math.max(to.top,-90)-r.top-r.height/2}px) scale(.12) rotate(20deg)`]},{duration:550,easing:'ease-in'}).onfinish=()=>c.remove()}
 
@@ -455,11 +495,13 @@ document.addEventListener('click',e=>{
   else if(d.back){trail=trail.slice(0,-d.back);drawQuiz(1)}
   else if(d.view)setView(d.view);
   else if(d.open)openPark(PARKS.find(p=>p.id===d.open));
-  else if(d.pack){const p=PARKS.find(p=>p.id===d.pack),on=!todo.has(p.id),box=b.closest('.card')?'#grid':b.closest('#quiz')?'#quiz':b.closest('#park')?'#park':'#pack';if(on)fly(b);setTodo(p,on);if($('pack').open)drawPack();document.querySelector(`${box} [data-pack="${p.id}"]`)?.focus({preventScroll:true})}
+  else if(d.pack){const p=PARKS.find(p=>p.id===d.pack),on=!todo.has(p.id),box=b.closest('.card')?'#grid':b.closest('#quiz')?'#quiz':b.closest('#park-hero')?'#park-hero':'#pack';if(on)fly(b);setTodo(p,on);if($('pack').open)drawPack();document.querySelector(`${box} [data-pack="${p.id}"]`)?.focus({preventScroll:true})}
   else if(d.show){show=d.show;drawList()}
+  else if(d.state){place=place===d.state?'':d.state;drawList()}
+  else if(d.month){month=d.month;drawList()}
   else if('close' in d)b.closest('dialog').close();
 });
-$('search').oninput=drawList;
+$('search').oninput=drawList;$('state-pick').onchange=e=>{place=e.target.value;drawList()};$('open-pack').insertAdjacentHTML('afterbegin',BAG);
 $('clear').onclick=()=>{$('search').value='';show='all';drawList()};
 $('surprise').onclick=()=>{const a=PARKS.filter(p=>!p.extra),t=a.filter(p=>!datesOf(p).length),l=t.length?t:a;openPark(l[Math.random()*l.length|0])};
 $('open-prefs').onclick=()=>{$('who-error').textContent='';$('prefs').showModal()};
