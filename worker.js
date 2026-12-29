@@ -2,6 +2,8 @@
 //   users/<user>/visits/<park>/<when>    empty object; when = 2024-05-01 | 2024 | 1990s | unsure, then ~2 for a repeat
 //   users/<user>/todo/<park>             empty object
 //   users/<user>/theme                   theme name
+//   users/<user>/share                   share code, if the person shares their parks
+//   shares/<code>                        { uid, name }, read by anyone with the link
 //   creds/<passkey id>                   { uid, name, publicKey, counter }
 //   sessions/<hash of cookie>            { uid, name, expires }
 //   challenges/<challenge>               { kind, uid, name, expires }, used once
@@ -76,27 +78,51 @@ export default {
       return json({ ok: true }, 200, [setCookie("session", session, SESSION), setCookie("challenge", "", 0)]);
     }
 
-    // ---- Everything below needs the session cookie ----
-    const session = cookie("session"), sessionKey = session && `sessions/${await hash(session)}`;
-    const user = sessionKey ? live(await read(sessionKey)) : null;
-
-    if (on === "GET /api/me") {
-      if (!user) return json({ name: null });
-      const prefix = `users/${user.uid}/`, keys = [];
+    // Everything a person has saved, as lists of keys
+    const lists = async uid => {
+      const prefix = `users/${uid}/`, keys = [];
       let page;
       do {
         page = await BUCKET.list({ prefix, cursor: page?.cursor });
         keys.push(...page.objects.map(o => o.key.slice(prefix.length)));
       } while (page.truncated);
       const under = dir => keys.filter(k => k.startsWith(dir)).map(k => k.slice(dir.length));
-      const theme = keys.includes("theme") ? await (await BUCKET.get(prefix + "theme"))?.text() : null;
-      return json({ id: user.uid, name: user.name, visits: under("visits/"), todo: under("todo/"), theme });
+      const text = async k => keys.includes(k) ? await (await BUCKET.get(prefix + k))?.text() : null;
+      return { visits: under("visits/"), todo: under("todo/"), theme: await text("theme"), share: await text("share") };
+    };
+
+    // ---- A shared list: anyone with the link can read it ----
+    const code = on.match(/^GET \/api\/share\/([\w-]{16})$/)?.[1];
+    if (code) {
+      const shared = await read(`shares/${code}`);
+      if (!shared) return json({ error: "This link has been turned off." }, 404);
+      const { visits, todo } = await lists(shared.uid);
+      return json({ name: shared.name, visits, todo });
+    }
+
+    // ---- Everything below needs the session cookie ----
+    const session = cookie("session"), sessionKey = session && `sessions/${await hash(session)}`;
+    const user = sessionKey ? live(await read(sessionKey)) : null;
+
+    if (on === "GET /api/me") {
+      if (!user) return json({ name: null });
+      return json({ id: user.uid, name: user.name, ...await lists(user.uid) });
     }
     if (on === "POST /api/logout") {
       if (sessionKey) await BUCKET.delete(sessionKey);
       return json({ ok: true }, 200, [setCookie("session", "", 0)]);
     }
     if (!user) return json({ error: "Sign in first" }, 401);
+    // A new link replaces the old one, so turning sharing off or on again stops the old link working
+    if (path === "/api/me/share" && (req.method === "POST" || req.method === "DELETE")) {
+      const mine = `users/${user.uid}/share`, old = await (await BUCKET.get(mine))?.text();
+      if (old) await BUCKET.delete(`shares/${old}`);
+      if (req.method === "DELETE") { await BUCKET.delete(mine); return json({ share: null }); }
+      const share = b64.fromBuffer(crypto.getRandomValues(new Uint8Array(12)));
+      await write(`shares/${share}`, { uid: user.uid, name: user.name });
+      await BUCKET.put(mine, share);
+      return json({ share });
+    }
     const item = path.match(ITEM)?.[1], theme = path.match(THEME)?.[1];
     if (req.method === "PUT" && item) await BUCKET.put(`users/${user.uid}/${item}`, "");
     else if (req.method === "DELETE" && item) await BUCKET.delete(`users/${user.uid}/${item}`);

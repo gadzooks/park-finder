@@ -35,7 +35,11 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   year-round for different things. `*` in `guide.js` marks the best ones. Say so when a season is unsafe.
 - The to-do list is a backpack: "Pack", "Packed", "Pick my next trip". On a park page, Pack and
   Log visit are icon buttons on either side of the sign.
-- A signed-in person sees a hiker icon and their name.
+- A signed-in person sees a hiker icon and their name, which opens their passport (`#passport`): visits
+  grouped by year, newest first, in three looks they can switch between (Trail, Stamp book, Years),
+  saved in the browser. Busy years get their own layout in each look: a fanned deck, a crowded
+  page of stamps, or a row to swipe. `#passport/sample` is an example with made-up trips.
+- A share link (`#share/<code>`) shows the same passport, read-only, plus their backpack.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.
 - Type is the "National Park" Google font. Motion is small and off under `prefers-reduced-motion`.
