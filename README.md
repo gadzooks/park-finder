@@ -31,9 +31,30 @@ Turn on R2 in the Cloudflare dashboard, then run this once:
 
 That creates the R2 bucket and two rules that clear out used sign-in data. Then:
 
-    npm run deploy
+    npm run deploy:production
 
-Or connect this repo under Workers & Pages in the dashboard, and every push to `main` deploys.
+## QA and automatic deploys
+
+| | Address | Worker and bucket |
+|---|---|---|
+| QA | https://qa-nps.weekendwanderings.com | `park-finder-qa` |
+| Production | https://nps.weekendwanderings.com | `park-finder` |
+
+QA has its own accounts and visits, so nothing done there touches real data. Every push to `main`
+deploys to QA, checks the site, then deploys to production (`.github/workflows/deploy.yml`).
+
+Set it up once:
+
+1. On your computer, create QA: `npm run setup:qa`, then `npm run deploy:qa`.
+2. In Cloudflare, create an API token from the "Edit Cloudflare Workers" template, limited to this
+   account and the `weekendwanderings.com` zone.
+3. In GitHub, under Settings > Secrets and variables > Actions, add `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`.
+4. In GitHub, under Settings > Environments, create `production` and add yourself under Required
+   reviewers. Without this, production deploys as soon as QA passes.
+
+To see which commit is live, open `/version.txt` on either site. Don't also connect the repo to
+Workers Builds in Cloudflare, or every push deploys twice and skips QA.
 
 ## Accounts
 

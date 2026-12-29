@@ -471,7 +471,8 @@ $('login').onclick=()=>attempt('login');
 $('looks').insertAdjacentHTML('beforeend',Object.entries(LOOKS).map(([k,v])=>`<label data-look="${k}"><i></i><span><input type="radio" name="look" id="look-${k}" value="${k}">${v}</span></label>`).join(''));
 $('looks').onchange=e=>{setLook(e.target.value);change('PUT','/theme/'+look)};
 $('pines').setAttribute('d',Array.from({length:46},(_,i)=>{const x=i*27,h=44+(i*37%34);return`M${x-11} 352L${x} ${352-h} ${x+11} 352z`}).join(''));
-setLook(look);status();drawQuiz();route();sync();addEventListener('online',sync);
+setLook(look);status();if(location.hostname.startsWith('qa-'))document.querySelector('h1').append(' QA');
+drawQuiz();route();sync();addEventListener('online',sync);
 }</script>
 </body>
 </html>

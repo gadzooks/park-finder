@@ -1,0 +1,36 @@
+# Every push to main goes to QA, gets checked, then goes to production.
+# To approve production by hand: Settings > Environments > production > Required reviewers.
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  qa:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: qa, url: "https://qa-nps.weekendwanderings.com" }
+    steps: &steps
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: echo "$GITHUB_SHA" > public/version.txt
+      - run: npm run "deploy:$GITHUB_JOB"
+      - run: bash scripts/check.sh "$GITHUB_JOB" "$GITHUB_SHA"
+
+  production:
+    needs: qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: production, url: "https://nps.weekendwanderings.com" }
+    steps: *steps

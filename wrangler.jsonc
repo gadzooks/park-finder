@@ -9,5 +9,15 @@
   "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "park-finder" }],
   // Sign-in and sign-up: 20 requests a minute from one address
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "6401", "simple": { "limit": 20, "period": 60 } }]
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "6401", "simple": { "limit": 20, "period": 60 } }],
+
+  // QA is a separate Worker with its own storage and accounts. Bindings are not inherited, so repeat them here.
+  "env": {
+    "qa": {
+      "name": "park-finder-qa",
+      "routes": [{ "pattern": "qa-nps.weekendwanderings.com", "custom_domain": true }],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "park-finder-qa" }],
+      "ratelimits": [{ "name": "LIMIT", "namespace_id": "6402", "simple": { "limit": 20, "period": 60 } }]
+    }
+  }
 }

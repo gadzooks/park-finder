@@ -8,7 +8,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `public/index.html`: markup, CSS and all page code, with the quiz (`TREE`) and park list (`PARKS`)
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
 - `worker.js`: passkey accounts and the R2 API
-- `wrangler.jsonc`: Cloudflare settings
+- `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
+- `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
 
 ## Principles
 
@@ -55,6 +56,14 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - Leave out fees, hours, reservation rules and closures, which go stale. Link to the park's official
   site for those.
 - Don't link to the owner's own blog unless asked.
+
+## Deploying
+
+- Never deploy to production by hand when a push will do. A push to `main` deploys QA, runs
+  `scripts/check.sh`, then production, which waits for approval if reviewers are set.
+- QA and production have separate Workers, R2 buckets, accounts and domains. A new binding has to be
+  added in both places in `wrangler.jsonc`.
+- The workflow must not run on pull requests: the repo is public and the job holds a Cloudflare token.
 
 ## Working on it
 

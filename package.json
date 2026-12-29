@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "wrangler dev --port 8787 --host localhost:8787",
     "setup": "wrangler r2 bucket create park-finder --update-config=false && wrangler r2 bucket lifecycle add park-finder old-challenges challenges/ --expire-days 1 -y && wrangler r2 bucket lifecycle add park-finder old-sessions sessions/ --expire-days 180 -y",
-    "deploy": "wrangler deploy"
+    "setup:qa": "wrangler r2 bucket create park-finder-qa --update-config=false && wrangler r2 bucket lifecycle add park-finder-qa old-challenges challenges/ --expire-days 1 -y && wrangler r2 bucket lifecycle add park-finder-qa old-sessions sessions/ --expire-days 180 -y",
+    "deploy:qa": "wrangler deploy --env qa",
+    "deploy:production": "wrangler deploy --env=\"\""
   },
   "dependencies": {
     "@simplewebauthn/server": "14.2.1"
