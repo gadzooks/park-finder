@@ -1,0 +1,2 @@
+# Type declarations are for the type checker, not the site
+*.d.ts

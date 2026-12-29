@@ -8,6 +8,16 @@ Answer questions, land on a national park, pack the ones you want to see and log
 - `public/guide.js`: what's special, best seasons and links for each park
 - `worker.js`: accounts, plus the API that saves visits, backpack and theme to R2
 - `wrangler.jsonc`: Cloudflare settings
+- `public/photos.js`, `public/bounds.json`: adding visits from photos, with each park's outline
+- `test/`: tests for the photo import
+
+## Tests and types
+
+    npm test
+    npm run typecheck
+
+Both run on every push before QA deploys. To refresh park outlines from the Park Service, run
+`npm run bounds`. After updating `exifr`, run `npm run vendor` to copy it into `public/vendor`.
 
 ## Run it on your computer
 

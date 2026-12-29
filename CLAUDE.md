@@ -7,6 +7,13 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 - `public/index.html`: markup, CSS and all page code, with the quiz (`TREE`) and park list (`PARKS`)
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
+- `public/photos.js`: turns photos into visits (read metadata, match to a park, group into trips). An ES
+  module the page imports only when someone opens "Add from photos"
+- `public/bounds.json`: each park's outline, built by `npm run bounds` (`scripts/bounds.js`) from the
+  Park Service's public boundary data
+- `public/vendor/exifr.js`: a copy of exifr's lite build, made by `npm run vendor`. A test fails if it
+  drifts from the installed version
+- `test/`: `node:test` tests for `photos.js`. `test/jpeg.js` builds JPEGs with EXIF data, so there are no photo files
 - `worker.js`: passkey accounts and the R2 API
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
@@ -15,8 +22,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 - **Mobile first.** Design at 390px wide, then add columns with `min-width` queries. No sideways
   page scroll at 360px. Touch targets are at least 44px, inputs at least 16px.
-- **Minimal code.** Plain HTML, CSS and JavaScript with no framework and no build step. The only
-  runtime dependency is `@simplewebauthn/server`. Ask before adding another.
+- **Minimal code.** Plain HTML, CSS and JavaScript with no framework and no build step. The runtime
+  dependencies are `@simplewebauthn/server` and `exifr` (copied into `public/vendor`, so still no build
+  step). Ask before adding another.
 - **Plain words.** Short labels, sentence case, no jargon.
 
 ## Design choices
@@ -39,6 +47,11 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   grouped by year, newest first, in three looks they can switch between (Trail, Stamp book, Years),
   saved in the browser. Busy years get their own layout in each look: a fanned deck, a crowded
   page of stamps, or a row to swipe. `#passport/sample` is an example with made-up trips.
+- "Add from photos" on your passport reads each photo's date and GPS position in the browser. Photos are
+  never uploaded. Photos within 1 km of a park's edge count, and photos in the same park with at most
+  two days between them make one trip, saved as an exact date (its first day). A trip near a logged
+  exact date is marked as already there. Otherwise it offers to replace a rough visit to that park:
+  the same year, then the decade, then "not sure". Signed out, it asks for an account and saves after.
 - A share link (`#share/<code>`) shows the same passport, read-only, plus their backpack.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.
@@ -66,7 +79,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 ## Deploying
 
-- Never deploy to production by hand when a push will do. A push to `main` deploys QA, runs
+- Never deploy to production by hand when a push will do. A push to `main` runs the type check and tests, deploys QA, runs
   `scripts/check.sh` on QA's `workers.dev` address, then production (not checked), which waits
   for approval if reviewers are set. Bot Fight Mode on the domain blocks checks from GitHub.
 - QA and production have separate Workers, R2 buckets, accounts and domains. A new binding has to be
@@ -77,5 +90,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 - Run `npm run dev` and open `http://localhost:8787`. Plain `wrangler dev` breaks passkeys.
 - `<html data-preview>` runs the page with no server and pretend accounts. Never deploy it.
-- There is no test suite. Before pushing, check sign-up, sign-in, a rough date, packing, and a park
-  page at 390px.
+- `npm test` runs the tests and `npm run typecheck` checks the files that start with `// @ts-check`
+  (`photos.js`, tests, scripts and `worker.js`, which has its own `tsconfig.worker.json`). CI runs both
+  before deploying QA. The page script inside `index.html` isn't type checked.
+- The tests don't cover the page. Before pushing, check sign-up, sign-in, a rough date, packing, adding
+  visits from photos, and a park page at 390px.

@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
       - run: echo "$GITHUB_SHA" > public/version.txt
       # Bot Fight Mode challenges GitHub's runners on our domain, so check QA on its workers.dev address.
       # Production has no workers.dev address (passkeys), and runs the build QA just passed, so it isn't checked.

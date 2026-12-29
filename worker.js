@@ -1,3 +1,4 @@
+// @ts-check
 // Accounts are passkeys, so there are no passwords to store. Everything lives in R2:
 //   users/<user>/visits/<park>/<when>    empty object; when = 2024-05-01 | 2024 | 1990s | unsure, then ~2 for a repeat
 //   users/<user>/todo/<park>             empty object
@@ -24,6 +25,7 @@ const hash = async s => b64.fromBuffer(new Uint8Array(await crypto.subtle.digest
 const live = d => d && d.expires > Date.now() ? d : null;
 
 export default {
+  /** @param {Request} req @param {Env} env */
   async fetch(req, { BUCKET, LIMIT }) {
     const url = new URL(req.url), path = url.pathname, on = `${req.method} ${path}`;
     const read = async key => (await BUCKET.get(key))?.json();
@@ -53,7 +55,7 @@ export default {
       const challenge = cookie("challenge"), key = `challenges/${challenge}`;
       const asked = challenge && live(await read(key));
       if (asked) await BUCKET.delete(key);
-      if (asked?.kind !== kind) return json({ error: "That took too long. Try again." }, 400);
+      if (!challenge || asked?.kind !== kind) return json({ error: "That took too long. Try again." }, 400);
       const expected = { response: body, expectedChallenge: challenge, expectedOrigin: url.origin, expectedRPID: url.hostname };
       let user;
       try {

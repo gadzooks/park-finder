@@ -1,0 +1,16 @@
+{
+  // worker-configuration.d.ts comes from `wrangler types`, which `npm run typecheck` runs first
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "types": [],
+    "allowJs": true,
+    "noEmit": true,
+    "strict": true,
+    // Catches null mistakes without typing every small helper; the entry point is typed in JSDoc
+    "noImplicitAny": false,
+    "skipLibCheck": true
+  },
+  "include": ["worker.js", "worker-configuration.d.ts"]
+}

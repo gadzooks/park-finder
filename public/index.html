@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>National park finder</title>
-<meta name="claude:search" content="An interactive flowchart quiz for choosing a US national park. Answer questions to narrow 64 parks to one, search parks by name, state or scenery, pack a backpack of places to go, log visits by date, year or decade, and open a page for each park with best seasons, what makes it special, and official and blog links. Illustrated park signs over a layered landscape, with four selectable colour themes. Also a park passport, visit tracker, bucket list or checklist.">
+<meta name="claude:search" content="An interactive flowchart quiz for choosing a US national park. Answer questions to narrow 64 parks to one, search parks by name, state or scenery, pack a backpack of places to go, log visits by date, year or decade or from the dates and places in your photos, and open a page for each park with best seasons, what makes it special, and official and blog links. Illustrated park signs over a layered landscape, with four selectable colour themes. Also a park passport, visit tracker, bucket list or checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" id="icon">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -156,7 +156,7 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
   <section id="friend" class="pass" hidden><div class="styles" id="book-styles" role="group" aria-label="Passport style"><button class="plain" data-book="trail">Trail</button><button class="plain" data-book="stamps">Stamp book</button><button class="plain" data-book="years">Years</button></div>
     <p class="note" id="friend-note" role="status"></p><div id="book"></div>
     <div id="friend-packed"><h3 class="sub">In their backpack</h3><div class="grid" id="friend-pack"></div></div>
-    <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-more"></button></p></section>
+    <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-photos">Add from photos</button><button class="plain" id="book-more"></button></p></section>
   <article id="park" hidden><div id="park-body"></div></article>
   <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service.</footer>
 </main>
@@ -182,6 +182,10 @@ dialog form{display:flex;flex-wrap:wrap;gap:8px}dialog form input{flex:1 1 170px
 .looks label{display:block;cursor:pointer;border-radius:10px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--line);font-weight:600}
 .looks label:has(:checked){border-color:var(--hot)}.looks input{min-height:0;margin:0 8px 0 0;accent-color:var(--hot)}
 .looks i{display:block;height:52px;background:linear-gradient(172deg,var(--sky) 0 30%,var(--glow) 30% 48%,var(--far) 48% 62%,var(--mid) 62% 80%,var(--near) 80%)}.looks span{display:block;padding:8px 10px}
+.pickfile{display:inline-grid;place-content:center;justify-self:start;min-height:48px;cursor:pointer}
+#photo-files{position:absolute;opacity:0;width:1px;height:1px}#photo-files:focus-visible+label{outline:3px solid var(--hot);outline-offset:3px}
+.trips li{padding:0}.trips label{display:grid;grid-template-columns:24px 64px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 0;cursor:pointer}
+.trips input{width:22px;height:22px;margin:0;accent-color:var(--hot)}.trips svg{width:64px;display:block}.trips small{display:block;color:var(--soft);font-size:14px}.trips input:disabled~*{opacity:.6}
 .share{display:grid;gap:10px}.share .row{justify-content:start}.share-link{display:flex;gap:8px}
 .share-link input{flex:1;min-width:0;min-height:44px;font-size:16px;padding-inline:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10px;border-radius:6px}
@@ -198,6 +202,13 @@ code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10
 <dialog id="pack" aria-labelledby="pack-name"><section>
   <div class="bartop"><h2 id="pack-name">Your backpack</h2><button class="plain" data-close>Close</button></div>
   <div class="bag"><p id="pack-note"></p><div class="patches" id="patches"></div><div class="pocket"><button class="main" id="pick">Pick my next trip</button></div></div>
+</section></dialog>
+<dialog id="photos" aria-labelledby="photos-name"><section>
+  <div class="bartop"><h2 id="photos-name">Add visits from photos</h2><button class="plain" data-close>Close</button></div>
+  <p class="soft">Pick photos from your park trips. This reads when and where each one was taken, here on your device. The photos aren’t uploaded.</p>
+  <input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label>
+  <p id="photo-note" role="status"></p><p class="err" id="photo-error" role="alert"></p>
+  <button class="main" id="photo-add" hidden></button><ul class="trips" id="photo-trips"></ul>
 </section></dialog>
 <dialog id="account" aria-labelledby="account-name"><section>
   <div class="bartop"><h2 id="account-name">Create an account to log visits</h2><button class="plain" data-close>Close</button></div>
@@ -389,7 +400,7 @@ function sign(p){
 /* ---------- Saving: this browser first, then the account in R2 ---------- */
 const PREVIEW='preview' in document.documentElement.dataset; // no server: accounts are pretend
 const mem={},ls={get(k,d){try{return JSON.parse(localStorage.getItem('parks.'+k))??mem[k]??d}catch{return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem('parks.'+k,JSON.stringify(v))}catch{}}};
-let me=ls.get('me',null),owner=ls.get('owner',null),visits=new Set(ls.get('visits',[])),todo=new Set(ls.get('todo',[])),queue=ls.get('queue',[]);
+let me=ls.get('me',null),owner=ls.get('owner',null),visits=new Set(ls.get('visits',[])),todo=new Set(ls.get('todo',[])),queue=ls.get('queue',[]),holding=false;
 let look=ls.get('look')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'trail'),trail=ls.get('trail',[]),show='all',shareCode=null,friend=null,friendOn=false,order=[],shownList=[],nearList=[],slide=0,bookStyle=ls.get('book','trail'),spread=new Set(),online=PREVIEW,busy=Promise.resolve(),waiting=null,refresh=()=>{};
 const keep=()=>{ls.set('me',me);ls.set('owner',owner);ls.set('visits',[...visits]);ls.set('todo',[...todo]);ls.set('queue',queue)};
 async function call(method,url,body){const r=await fetch('/api'+url,{method,body:body&&JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Object.assign(Error(d.error),{status:r.status});return d}
@@ -401,7 +412,7 @@ const sync=()=>busy=busy.then(async()=>{if(PREVIEW)return;try{
     shareCode=d.share??null;if(!queue.length){visits=new Set(d.visits);todo=new Set(d.todo);if(LOOKS[d.theme])setLook(d.theme);else await call('PUT','/me/theme/'+look)}
   }else if(owner&&!queue.length){visits.clear();todo.clear();owner=null}
   online=true}catch{online=false}keep();drawList();refresh();status()});
-function change(method,url){if(!PREVIEW)queue.push([method,url]);keep();drawList();refresh();if(me)sync()}
+function change(method,url){if(!PREVIEW&&method)queue.push([method,url]);if(holding)return;keep();drawList();refresh();if(me)sync()} // with holding set, call change() once at the end
 function setVisit(p,when,on){const k=p.id+'/'+when;if(visits.has(k)===on)return;on?visits.add(k):visits.delete(k);change(on?'PUT':'DELETE','/visits/'+k)}
 function addVisit(p,when){ // rough dates can repeat: two trips in 2019 become 2019 and 2019~2
   if(!/-/.test(when)){let n=1,k=when;while(visits.has(p.id+'/'+k)&&n<99)k=when+'~'+ ++n;when=k}
@@ -426,7 +437,7 @@ async function signIn(kind,name){
     catch{throw Error('The passkey step was cancelled or didn’t finish. Try again.')}
     await call('POST','/'+kind,c.toJSON());if(kind==='login')queue=queue.filter(q=>!q[1].startsWith('/theme'));await sync();if(!me)throw Error('Signed in, but your account didn’t load. Reload the page.')}
   keep();status();$('account').close();
-  if(waiting){const [p,when]=waiting;waiting=null;addVisit(p,when)}
+  if(waiting){const then=waiting;waiting=null;then()}
 }
 async function signOut(){
   if(!PREVIEW){if(queue.length)await sync();if(queue.length)throw Error('Some changes haven’t saved yet. Connect to the internet, then sign out.');await call('POST','/logout')}
@@ -474,11 +485,11 @@ async function loadFriend(key){const mine=key==='passport';
   catch(e){friend={key,state:e.status===404?'gone':'error',visits:[],todo:[]}}drawFriend();showView()}
 function drawFriend(){const f=friend,gs=f.state==='ok'?groups(f.visits):[],packed=PARKS.filter(p=>f.todo.includes(p.id));f.seen=[...new Set(gs.flatMap(g=>g.l.map(e=>e.p)))];
   $('friend-note').textContent={loading:'Opening their list…',gone:'This link has been turned off.',error:'This list couldn’t load. Check your connection and try again.'}[f.state]
-    ||(f.sample?'An example passport with made-up trips.':gs.length?'':f.mine?'No visits yet. Open any park and tap Log visit, and it gets stamped here.':`${f.name} hasn’t logged any visits yet.`);
+    ||(f.sample?'An example passport with made-up trips.':gs.length?'':f.mine?'No visits yet. Open any park and tap Log visit, or add them from your photos.':`${f.name} hasn’t logged any visits yet.`);
   $('book-styles').hidden=!gs.length;document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.book===bookStyle));
   $('book').innerHTML=gs.length?BOOKS[bookStyle](gs,f,packed):'';
   $('friend-packed').hidden=f.mine||f.sample||!packed.length;$('friend-pack').innerHTML=packed.map(p=>`<div class="card"><button data-open="${p.id}" aria-label="${p.name}">${sign(p)}<span>${p.state}</span></button></div>`).join('');
-  $('friend-leave').textContent=f.mine?'Back to the parks':f.sample?'Back':'Find your own parks';$('book-more').hidden=!f.mine||(gs.length&&!me);$('book-more').textContent=gs.length?'Share my passport':'See an example'}
+  $('friend-leave').textContent=f.mine?'Back to the parks':f.sample?'Back':'Find your own parks';$('book-more').hidden=!f.mine||(gs.length&&!me);$('book-photos').hidden=!f.mine;$('book-more').textContent=gs.length?'Share my passport':'See an example'}
 // Visits grouped by year, newest first. A decade sits after its own years, and "not sure" goes last.
 const SAMPLE={name:'Sam',todo:['denali','everglades','redwood','big-bend'],visits:'zion/2024-03-14 bryce-canyon/2024-03-16 capitol-reef/2024-03-18 arches/2024-03-20 canyonlands/2024-03-21 mesa-verde/2024-06-02 great-sand-dunes/2024-06-05 rocky-mountain/2024-06-08 acadia/2023-07-02 glacier/2023-08-10 yellowstone/2021 grand-teton/2021 grand-canyon/2019 zion/2019 olympic/2015 yosemite/1990s great-smoky-mountains/unsure'.split(' ')};
 function groups(vs){const g={},rank=k=>k==='Some time'?-1:/s$/.test(k)?k.slice(0,4)-.5:+k;
@@ -580,12 +591,34 @@ function drawPark(p){
   refresh=()=>{$('park-pack').innerHTML=packButton(p,'side');$('dates').innerHTML=datesOf(p).map(d=>`<li>${nice(d)}<button class="plain" data-remove="${d}" aria-label="Remove ${nice(d)}">Remove</button></li>`).join('')||'<li class="soft">No visits yet. Add as many as you like.</li>'};
   const kind=()=>$('add').elements.kind.value,swap=()=>['date','year','decade'].forEach(k=>$(k).hidden=$(k).disabled=k!==kind());
   refresh();swap();$('add').onchange=swap;
-  $('add').onsubmit=e=>{e.preventDefault();const k=kind(),when=k==='unsure'?k:$(k).value;if(me)addVisit(p,when);else askAccount([p,when])};
+  $('add').onsubmit=e=>{e.preventDefault();const k=kind(),when=k==='unsure'?k:$(k).value;if(me)addVisit(p,when);else askAccount(()=>addVisit(p,when))};
   $('dates').onclick=e=>{const d=e.target.dataset.remove;if(d)setVisit(p,d,false)};
   $('to-visits').onclick=()=>$('visits').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 
-function askAccount(visit=null){waiting=visit;$('account-error').textContent='';$('account-name').textContent=visit?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
+/* ---------- Visits from photos: read on this device, never uploaded. The work is in photos.js ---------- */
+let kit=null,trips=[];
+const loadKit=()=>kit??=Promise.all([import('/photos.js'),fetch('/bounds.json').then(r=>{if(!r.ok)throw Error(r.statusText);return r.json()})]).catch(e=>{kit=null;throw e});
+const span=t=>{const d=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).formatRange(d(t.from),d(t.to))};
+function openPhotos(){$('photo-note').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;$('photos').showModal();loadKit().catch(()=>{})}
+async function readPhotos(files){const n=files.length;if(!n)return;
+  $('photo-trips').innerHTML='';$('photo-add').hidden=true;$('photo-error').textContent='';$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
+  try{const [m,bounds]=await loadKit(),f=await m.readAll(files,bounds,d=>{if(d%10===0)$('photo-note').textContent=`Read ${d} of ${n}…`});
+    trips=m.plan(f.trips,visits).filter(t=>PARKS.some(p=>p.id===t.park));
+    const skip=[['Not in a park',f.outside],['No location',f.noPlace],['No date',f.noDate]].filter(x=>x[1]).map(x=>x.join(': ')).join('. ');
+    $('photo-note').textContent=(f.noPlace===n?'None of these photos had a location. Some phones remove it when a website asks for photos. Try picking them from Files, or from a computer.'
+      :trips.length?`Found ${plural(trips.length,'trip')} in ${plural(n,'photo')}.`:'None of these photos were taken in a national park.')+(skip&&f.noPlace<n?` ${skip}.`:'');
+    $('photo-trips').innerHTML=trips.map((t,i)=>{const p=PARKS.find(p=>p.id===t.park),done=t.state==='logged';
+      return `<li><label><input type="checkbox" data-trip="${i}" ${done?'disabled':'checked'}>${sign(p)}<span><b>${p.name}</b><small>${span(t)} · ${plural(t.photos,'photo')}</small><small>${done?'Already in your passport':t.old?`Replaces “${nice(t.old)}”`:'New visit'}</small></span></label></li>`}).join('');
+    countPhotos()}
+  catch{$('photo-note').textContent='';$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
+function countPhotos(){const k=$('photo-trips').querySelectorAll('input:checked').length;$('photo-add').hidden=!trips.length;$('photo-add').disabled=!k;$('photo-add').textContent=k?`Add ${plural(k,'visit')}`:'Pick a trip to add'}
+async function addTrips(){const [m]=await loadKit(),pick=[...$('photo-trips').querySelectorAll('input:checked')].map(c=>trips[+c.dataset.trip]);
+  // Plan again against the visits as they are now: signing in may have loaded more
+  const save=()=>{holding=true;for(const t of m.plan(pick,visits)){if(t.state==='logged')continue;const p=PARKS.find(p=>p.id===t.park);if(t.old)setVisit(p,t.old,false);addVisit(p,t.from)}holding=false;change();location.hash='passport'};
+  $('photos').close();if(me)save();else askAccount(save)}
+
+function askAccount(then=null){waiting=then;$('account-error').textContent='';$('account-name').textContent=then?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
 function drawPack(){const l=PARKS.filter(p=>todo.has(p.id));
   $('pack-note').textContent=l.length?plural(l.length,'park')+' packed for someday':'Empty for now. Tap “Pack” on any park you want to see.';$('pick').hidden=!l.length;$('pick').parentNode.hidden=!l.length;
   $('patches').innerHTML=l.map(p=>`<div><button data-open="${p.id}" aria-label="Open ${p.name}">${sign(p)}</button><button class="out" data-pack="${p.id}" aria-label="Take ${p.name} out">Take out</button></div>`).join('')}
@@ -626,6 +659,7 @@ addEventListener('touchstart',e=>{const t=e.touches[0];touch=parkNow&&e.touches.
 addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-touch[2]<700)step(dx<0?1:-1);touch=null},{passive:true});
 addEventListener('keydown',e=>{if(parkNow&&/^Arrow(Left|Right)$/.test(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!busyNow(e))step(e.key==='ArrowRight'?1:-1)});addEventListener('hashchange',route);history.scrollRestoration='manual';
 $('open-pack').onclick=()=>{drawPack();$('pack').showModal()};
+$('book-photos').onclick=openPhotos;$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=countPhotos;$('photo-add').onclick=addTrips;
 $('pick').onclick=()=>{const l=PARKS.filter(p=>todo.has(p.id));openPark(l[Math.random()*l.length|0])};
 $('account-button').onclick=async()=>{if(!me){$('prefs').close();return askAccount()}try{await signOut()}catch(e){$('who-error').textContent=e.message}};
 const attempt=async(...a)=>{const bs=$('account').querySelectorAll('button');$('account-error').textContent='';bs.forEach(b=>b.disabled=true);try{await signIn(...a)}catch(e){$('account-error').textContent=e.message}bs.forEach(b=>b.disabled=false)};
