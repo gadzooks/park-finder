@@ -35,7 +35,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   time. There are Back and Start over buttons, not a breadcrumb trail (it confused people).
 - The title goes home (the quiz). A wooden dock floats at the bottom with the two main jobs and the
   backpack: Find, Backpack (with its count) and Passport. The backpack is a pop-up, not a page.
-- Find has sub-tabs Quiz, Search, Map and Months, shown only on Find. Search covers name,
+- Find has sub-tabs Quiz, Search, Map and Months, shown only on Find. They and the passport's looks
+  (`.peaks`) are drawn as a mountain range: the chosen one is the tallest peak, with snow. Search covers name,
   state, scenery, quiz answers and what makes a park special. Map is a tile map (one square per
   state, plus territories) with a state list for anyone who can't tap the small tiles. Months uses
   the best months in `guide.js` and opens on the current month.
