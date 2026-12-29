@@ -34,10 +34,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .land{position:absolute;inset:auto 0 0;width:100%;height:min(72%,400px);z-index:-1}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
 .me{min-width:0}#who-button{display:flex;align-items:center;gap:6px;max-width:180px;padding-block:4px}#who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who-button svg{flex:none}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}#open-pack{display:flex;align-items:center;gap:2px;margin-left:auto}#open-pack svg{width:28px;height:28px}#open-pack .tick{display:none}.tabs [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}#open-pack{margin-left:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}#open-pack .tick{display:none}.tabs [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}
 .finder{padding-block:36px 64px}.finder input{display:block;width:min(640px,100%);margin:auto;min-height:60px;font-size:20px;padding-inline:20px;border:4px solid var(--wood);border-radius:12px}
-@media(max-width:600px){.top{flex-wrap:nowrap!important}.top h1{font-size:17px!important;flex:none;width:118px;padding:6px 10px!important}.top .plain{font-size:15px;padding-inline:11px}.tabs .plain{font-size:15px;padding-inline:9px}.tabs{gap:6px}#who-button{max-width:140px}}
-.back{display:flex;gap:8px;min-height:44px}#pack-count{display:inline-block;min-width:26px;border-radius:13px;background:var(--hot);color:var(--on);padding:0 6px;margin-left:4px}.top h1{font-size:20px;background:var(--wood);color:var(--sand);padding:9px 14px;border-radius:6px}
+@media(max-width:600px){.top{flex-wrap:nowrap!important}.top h1{font-size:17px!important;flex:0 1 auto;padding:6px 10px!important}.top .plain{font-size:15px;padding-inline:11px}.tabs .plain{font-size:15px;padding-inline:9px}.tabs{gap:6px}#who-button{max-width:140px}}
+.back{display:flex;gap:8px;min-height:44px}.top h1{font-size:20px;background:var(--wood);color:var(--sand);padding:9px 14px;border-radius:6px}.top h1 a{color:inherit;text-decoration:none}
 .states{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:min(600px,100%);margin:0 auto 14px}
 .states>*{display:grid;place-content:center;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:6px;font-size:clamp(9px,2.6vw,15px);font-weight:700;line-height:1}
 .states span{background:var(--bg);color:var(--soft);opacity:.45}
@@ -50,7 +50,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 .months button:hover{translate:0 -3px}.months small{font-size:13px;font-weight:400;color:var(--soft)}
 .months [aria-pressed=true]{background:var(--wood);color:var(--sand);border-color:var(--wood)}.months [aria-pressed=true] small{color:inherit}
 @media(min-width:640px){.months{grid-template-columns:repeat(6,1fr)}}
-@media(max-width:380px){.tabs{gap:4px}.tabs .plain{padding-inline:7px}#open-pack svg{width:24px}}
+@media(max-width:380px){.tabs{gap:4px}.tabs .plain{padding-inline:7px}}
 .quiz{display:grid;justify-items:center;gap:14px;padding-block:14px 30px}
 .frame{width:min(560px,100%);background:var(--wood);padding:7px;clip-path:polygon(0 11%,100% 0,94% 100%,6% 100%);filter:none}
 .board{clip-path:polygon(0 11%,100% 0,94% 100%,6% 100%);background:linear-gradient(var(--sand) 0 78%,var(--wood) 78%);min-height:clamp(180px,26vw,230px);display:grid;grid-template-rows:78% 22%;text-align:center}
@@ -73,10 +73,9 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
     <path fill="var(--near)" d="M0 345C200 300 380 360 600 335S1000 310 1200 345V400H0z"/>
   </svg>
   <div class="wrap">
-    <div class="top"><h1>National park finder</h1><div class="pair me">
-      <button class="plain" id="who-button"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" hidden><path d="M8 9h14M11 8.500q0-5 4-5t4 5z" fill="var(--hot)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="11.500" r="3" fill="#d99a6c"/><rect x="5.500" y="14" width="6" height="9" rx="2.500" fill="var(--hot)"/><path d="M15 16v6M15 22l-4 7M15 22l5 7M15 17l7 3" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M23 13v16" stroke="#a9713f" stroke-width="2" stroke-linecap="round"/></svg><span id="who-name"></span></button>
-      <button class="plain" id="open-prefs">Theme</button></div></div>
-    <nav class="tabs" aria-label="Ways to find a park"><button class="plain" data-view="quiz">Quiz</button><button class="plain" data-view="find">Search</button><button class="plain" data-view="map">Map</button><button class="plain" data-view="month">Months</button><button class="plain" id="open-pack" aria-label="Backpack"><b id="pack-count">0</b></button></nav>
+    <div class="top"><h1><a href="#" id="home">National park finder</a></h1><div class="pair me">
+      <button class="plain" id="who-button"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" hidden><path d="M8 9h14M11 8.500q0-5 4-5t4 5z" fill="var(--hot)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="11.500" r="3" fill="#d99a6c"/><rect x="5.500" y="14" width="6" height="9" rx="2.500" fill="var(--hot)"/><path d="M15 16v6M15 22l-4 7M15 22l5 7M15 17l7 3" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M23 13v16" stroke="#a9713f" stroke-width="2" stroke-linecap="round"/></svg><span id="who-name"></span></button></div></div>
+    <nav class="tabs" aria-label="Ways to find a park"><button class="plain" data-view="quiz">Quiz</button><button class="plain" data-view="find">Search</button><button class="plain" data-view="map">Map</button><button class="plain" data-view="month">Months</button></nav>
     <div class="quiz" id="quiz"></div>
     <div class="cover" id="park-hero" hidden><div class="nav"><button class="plain" id="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button><div class="step"><button class="plain" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="step-n"></span><button class="plain" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="flank"><div id="park-pack"></div><div id="park-sign"></div><button class="side" id="to-visits"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="3" width="13" height="5" rx="2.500" fill="var(--hot)"/><path d="M11 7h11v13l9 4q4 2 4 6v2H9z" fill="var(--wood)"/><path d="M14 11h6M14 15h6M14 19h7" stroke="var(--sand)" stroke-width="2" stroke-linecap="round"/><rect x="7" y="31" width="30" height="5" rx="2.500" fill="var(--ink)"/></svg><span>Log visit</span></button></div></div>
     <div class="finder" id="finder" hidden><input id="search" type="search" placeholder="Name, state, caves, desert…" aria-label="Search parks"></div>
@@ -86,7 +85,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
 </header>
 
 <style>
-.log{padding-block:18px 64px}.hint{font-weight:600;text-align:center;text-wrap:balance}.small{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:12px 10px!important}
+.log{padding-block:18px calc(110px + env(safe-area-inset-bottom))}.hint{font-weight:600;text-align:center;text-wrap:balance}.small{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:12px 10px!important}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
 .head h2{font-size:clamp(28px,4vw,40px)}.head div{flex:1 1 260px;max-width:420px}
 .bar{height:14px;border-radius:7px;background:var(--card);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--hot);transition:width .4s}
@@ -144,6 +143,13 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
 .yr .many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:6px 2px 10px}.many button{flex:0 0 38%;scroll-snap-align:start;rotate:var(--r)}.yr .soft{font-size:14px}
 @media(min-width:520px){.many button{flex-basis:30%}}
 footer{color:var(--soft);font-size:14px;margin-top:44px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 140px}
+/* The dock: a wooden plank floating at the bottom with the three main places */
+.dock{position:fixed;z-index:5;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 24px));margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:20px;background:var(--wood);box-shadow:0 6px 20px #0006}
+.dock button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;border:0;border-radius:15px;background:none;color:var(--sand);font-size:14px;font-weight:700;line-height:1.1;padding:4px}
+.dock i{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--hot);transition:translate .15s}.dock svg{width:26px;height:26px}
+.dock button:hover i{translate:0 -3px}.dock [aria-current=page]{background:color-mix(in srgb,var(--sand) 22%,transparent)}.dock [aria-current=page] i{box-shadow:0 0 0 3px var(--hot)}
+#pack-count{position:absolute;top:2px;left:calc(50% + 8px);min-width:22px;border-radius:11px;background:var(--hot);color:var(--on);font-size:13px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px var(--wood)}
 </style>
 <main class="wrap log">
   <section id="quiz-parks"><p class="hint" id="hint" role="status"></p><div class="grid small" id="near"></div></section>
@@ -153,13 +159,19 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
     <div class="note"><span id="note" role="status"></span><button class="plain" id="clear">Show all parks</button></div>
     <div class="grid" id="grid"></div>
   </section>
-  <section id="friend" class="pass" hidden><div class="styles" id="book-styles" role="group" aria-label="Passport style"><button class="plain" data-book="trail">Trail</button><button class="plain" data-book="stamps">Stamp book</button><button class="plain" data-book="years">Years</button></div>
-    <p class="note" id="friend-note" role="status"></p><div id="book"></div>
+  <section id="friend" class="pass" hidden><p class="note" id="friend-note" role="status"></p><div class="acts" id="my-acts"><button class="main" id="book-join">Create account or sign in</button><button class="main" id="book-photos">Add from photos</button><button class="plain" id="book-share">Share</button></div>
+    <div class="styles" id="book-styles" role="group" aria-label="Passport style"><button class="plain" data-book="trail">Trail</button><button class="plain" data-book="stamps">Stamp book</button><button class="plain" data-book="years">Years</button></div>
+    <div id="book"></div>
     <div id="friend-packed"><h3 class="sub">In their backpack</h3><div class="grid" id="friend-pack"></div></div>
-    <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-photos">Add from photos</button><button class="plain" id="book-more"></button></p></section>
+    <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-more">See an example</button></p></section>
   <article id="park" hidden><div id="park-body"></div></article>
   <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service.</footer>
 </main>
+<nav class="dock" aria-label="Main">
+  <button id="dock-find"><i><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="14.500" y="3" width="3" height="26" rx="1.500" fill="var(--ink)"/><path d="M6 6h16l4 3.500-4 3.500H6z" fill="var(--hot)"/><path d="M26 16H10l-4 3.500 4 3.500h16z" fill="var(--ink)"/></svg></i><span>Find</span></button>
+  <button id="open-pack"><i></i><span>Backpack</span><b id="pack-count">0</b></button>
+  <button id="dock-pass"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 44L24 24L32 33L40 20L52 44Z" fill="currentColor"/><circle cx="44" cy="17" r="4" fill="currentColor"/></svg></i><span>Passport</span></button>
+</nav>
 
 <style>
 dialog{width:min(520px,calc(100vw - 24px));max-height:90vh;border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px}
@@ -191,13 +203,15 @@ dialog form{display:flex;flex-wrap:wrap;gap:8px}dialog form input{flex:1 1 170px
 code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10px;border-radius:6px}
 </style>
 <dialog id="prefs" aria-labelledby="prefs-name"><section>
-  <div class="bartop"><h2 id="prefs-name">Theme and account</h2><button class="plain" data-close>Close</button></div>
+  <div class="bartop"><h2 id="prefs-name">Settings</h2><button class="plain" data-close>Close</button></div>
+  <p class="soft" id="who"></p><button id="account-button"></button><p class="err" id="who-error" role="alert"></p>
   <fieldset class="looks" id="looks"><legend>Theme</legend></fieldset>
-  <h3>Account</h3>
-  <p class="soft" id="who"></p><button class="plain" id="account-button"></button><p class="err" id="who-error" role="alert"></p>
-  <div class="share" id="share-box" hidden><h3>Share your parks</h3><p class="soft" id="share-note"></p>
+</section></dialog>
+<dialog id="share" aria-labelledby="share-name"><section class="share">
+  <div class="bartop"><h2 id="share-name">Share your passport</h2><button class="plain" data-close>Close</button></div>
+  <p class="soft" id="share-note"></p>
   <div class="share-link" id="share-on" hidden><input id="share-link" readonly aria-label="Your share link"><button class="main" id="share-send">Share</button></div>
-  <div class="row"><button class="plain" id="share-make"></button><button class="plain" id="share-stop">Stop sharing</button></div><p class="err" id="share-error" role="alert"></p></div>
+  <div class="row"><button class="plain" id="share-make"></button><button class="plain" id="share-stop">Stop sharing</button></div><p class="err" id="share-error" role="alert"></p>
 </section></dialog>
 <dialog id="pack" aria-labelledby="pack-name"><section>
   <div class="bartop"><h2 id="pack-name">Your backpack</h2><button class="plain" data-close>Close</button></div>
@@ -423,9 +437,10 @@ function status(){
   $('who').textContent=PREVIEW?(me?`Signed in as ${me.name}. This is a preview, so everything stays in this browser.`:'This is a preview, so accounts are pretend and everything stays in this browser.')
     :me?`Signed in as ${me.name}. `+(online&&!queue.length?'Visits, backpack and theme are saved to your account.':'Some changes are only on this device and will save when you’re back online.')
     :'Your backpack and theme are saved in this browser. Create an account to log visits and open them anywhere.';
-  $('who-name').textContent=me?me.name:'Sign in';$('who-button').querySelector('svg').toggleAttribute('hidden',!me);$('who-button').setAttribute('aria-label',me?`${me.name}: your park passport`:'Sign in');
-  $('account-button').textContent=me?'Sign out':'Create account or sign in';drawShare()}
-function drawShare(){const on=!!shareCode;$('share-box').hidden=!me;$('share-on').hidden=$('share-stop').hidden=!on;$('share-link').value=on?`${location.origin}/#share/${shareCode}`:'';$('share-send').textContent='Share';
+  $('who-name').textContent=me?me.name:'Sign in';$('who-button').querySelector('svg').toggleAttribute('hidden',!me);$('who-button').setAttribute('aria-label',me?`${me.name}: account and theme`:'Sign in, or change the theme');
+  $('prefs-name').textContent=me?'Your account':'Settings';$('account-button').textContent=me?'Sign out':'Create account or sign in';$('account-button').className=me?'plain':'main';drawShare();
+  if(friendOn&&friend?.mine)loadFriend('passport')}
+function drawShare(){const on=!!shareCode;$('share-on').hidden=$('share-stop').hidden=!on;$('share-link').value=on?`${location.origin}/#share/${shareCode}`:'';$('share-send').textContent='Share';
   $('share-make').textContent=on?'Make a new link':'Get a link';
   $('share-note').textContent=on?'Anyone with this link can see your visits and backpack, and it stays up to date. A new link stops the old one working.':'Get a link that shows friends your visits and backpack. It stays up to date, and you can turn it off any time.'}
 async function signIn(kind,name){
@@ -465,7 +480,8 @@ function drawQuiz(focus){
 const card=(p,pack)=>{const d=datesOf(p);return`<div class="card"><button data-open="${p.id}" aria-label="${p.name}, ${p.state}${d.length?', visited '+plural(d.length,'time'):''}">${sign(p)}${pack?`<span>${p.state}</span>`:''}${d.length?`<span><b>${pack?last(d):'Visited'}</b></span>`:''}</button>${pack?packButton(p):''}</div>`};
 let view='quiz',parkNow=null,backTo=0,inside=false;
 const showView=()=>{const fr=friendOn,p=parkNow||fr,f=view!=='quiz';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));$('friend').hidden=!fr;
-  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('find-parks').hidden=p||!f;$('finder').hidden=p||view!=='find';$('map').hidden=p||view!=='map';$('months').hidden=p||view!=='month';$('park').hidden=$('park-hero').hidden=!parkNow;document.title=(parkNow?parkNow.name+' · ':fr?(friend?.mine?'Your passport · ':friend?.name?friend.name+'’s passport · ':''):'')+'National park finder';$('icon').href=icon(parkNow)};
+  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('find-parks').hidden=p||!f;$('finder').hidden=p||view!=='find';$('map').hidden=p||view!=='map';$('months').hidden=p||view!=='month';$('park').hidden=$('park-hero').hidden=!parkNow;document.querySelector('.tabs').hidden=!!p;
+  $('dock-find').setAttribute('aria-current',p?'false':'page');$('dock-pass').setAttribute('aria-current',fr&&friend?.mine?'page':'false');document.title=(parkNow?parkNow.name+' · ':fr?(friend?.mine?'Your passport · ':friend?.name?friend.name+'’s passport · ':''):'')+'National park finder';$('icon').href=icon(parkNow)};
 function setView(v){view=v;if(parkNow||friendOn){backTo=0;location.hash=''}else showView();drawList();if(v==='find')$('search').focus({preventScroll:true})}
 function route(){const h=location.hash,sh=h.match(/^#(passport(?:\/sample)?|share\/[\w-]{16})$/)?.[1],p=PARKS.find(p=>'#'+p.id===h)||null,was=parkNow,wasFriend=friendOn;
   if(p&&!was){backTo=scrollY;const l=friendOn?friend.seen||[]:view==='quiz'?nearList:shownList;order=l.includes(p)?l:PARKS}
@@ -485,11 +501,12 @@ async function loadFriend(key){const mine=key==='passport';
   catch(e){friend={key,state:e.status===404?'gone':'error',visits:[],todo:[]}}drawFriend();showView()}
 function drawFriend(){const f=friend,gs=f.state==='ok'?groups(f.visits):[],packed=PARKS.filter(p=>f.todo.includes(p.id));f.seen=[...new Set(gs.flatMap(g=>g.l.map(e=>e.p)))];
   $('friend-note').textContent={loading:'Opening their list…',gone:'This link has been turned off.',error:'This list couldn’t load. Check your connection and try again.'}[f.state]
-    ||(f.sample?'An example passport with made-up trips.':gs.length?'':f.mine?'No visits yet. Open any park and tap Log visit, or add them from your photos.':`${f.name} hasn’t logged any visits yet.`);
+    ||(f.sample?'An example passport with made-up trips.':gs.length?'':f.mine&&!me?'Create an account to keep a passport of the parks you’ve been to. Log a visit on any park’s page, or add them from your photos.':f.mine?'No visits yet. Open any park and tap Log visit, or add them from your photos.':`${f.name} hasn’t logged any visits yet.`);
   $('book-styles').hidden=!gs.length;document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.book===bookStyle));
   $('book').innerHTML=gs.length?BOOKS[bookStyle](gs,f,packed):'';
   $('friend-packed').hidden=f.mine||f.sample||!packed.length;$('friend-pack').innerHTML=packed.map(p=>`<div class="card"><button data-open="${p.id}" aria-label="${p.name}">${sign(p)}<span>${p.state}</span></button></div>`).join('');
-  $('friend-leave').textContent=f.mine?'Back to the parks':f.sample?'Back':'Find your own parks';$('book-more').hidden=!f.mine||(gs.length&&!me);$('book-photos').hidden=!f.mine;$('book-more').textContent=gs.length?'Share my passport':'See an example'}
+  $('friend-leave').textContent=f.sample?'Back':'Find your own parks';$('friend-leave').hidden=f.mine;$('book-more').hidden=!f.mine||!!gs.length;
+  $('my-acts').hidden=!f.mine;$('book-photos').className=me?'main':'plain';$('book-share').hidden=!me||!gs.length;$('book-join').hidden=!!me}
 // Visits grouped by year, newest first. A decade sits after its own years, and "not sure" goes last.
 const SAMPLE={name:'Sam',todo:['denali','everglades','redwood','big-bend'],visits:'zion/2024-03-14 bryce-canyon/2024-03-16 capitol-reef/2024-03-18 arches/2024-03-20 canyonlands/2024-03-21 mesa-verde/2024-06-02 great-sand-dunes/2024-06-05 rocky-mountain/2024-06-08 acadia/2023-07-02 glacier/2023-08-10 yellowstone/2021 grand-teton/2021 grand-canyon/2019 zion/2019 olympic/2015 yosemite/1990s great-smoky-mountains/unsure'.split(' ')};
 function groups(vs){const g={},rank=k=>k==='Some time'?-1:/s$/.test(k)?k.slice(0,4)-.5:+k;
@@ -642,14 +659,16 @@ document.addEventListener('click',e=>{
   else if(d.spread){const k=d.spread,on=!spread.has(k);on?spread.add(k):spread.delete(k);drawFriend();document.querySelector(on?`[data-y="${k}"]`:`[data-spread="${k}"]`)?.focus()}
   else if('close' in d)b.closest('dialog').close();
 });
-$('search').oninput=drawList;$('state-pick').onchange=e=>{place=e.target.value;drawList()};$('open-pack').insertAdjacentHTML('afterbegin',BAG);
+$('search').oninput=drawList;$('state-pick').onchange=e=>{place=e.target.value;drawList()};$('open-pack').firstChild.innerHTML=BAG;
 $('clear').onclick=()=>{$('search').value='';show='all';drawList()};
 $('surprise').onclick=()=>{const a=PARKS.filter(p=>!p.extra),t=a.filter(p=>!datesOf(p).length),l=t.length?t:a;openPark(l[Math.random()*l.length|0])};
-$('open-prefs').onclick=()=>{$('who-error').textContent='';$('prefs').showModal()};
-$('who-button').onclick=()=>me?location.hash='passport':askAccount();
+$('who-button').onclick=()=>{$('who-error').textContent='';$('prefs').showModal()};
+$('home').onclick=e=>{e.preventDefault();setView('quiz');scrollTo(0,0)};
+$('dock-find').onclick=()=>{setView(view);scrollTo(0,0)};$('dock-pass').onclick=()=>{location.hash='passport'};
 $('leave').onclick=()=>{if(inside)history.back();else location.hash=''};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('friend-leave').onclick=()=>{location.hash=friend?.sample&&me?'passport':''};
-$('book-more').onclick=()=>{if(!friend.visits.length)location.hash='passport/sample';else $('open-prefs').onclick()};
+$('book-more').onclick=()=>{location.hash='passport/sample'};
+$('book-share').onclick=()=>{$('share-error').textContent='';$('share').showModal()};$('book-join').onclick=()=>askAccount();
 const setShare=async m=>{$('share-error').textContent='';try{shareCode=PREVIEW?(m==='POST'?'preview'+Date.now().toString(36).padStart(9,'0').slice(-9):null):(await call(m,'/me/share')).share;drawShare()}catch(e){$('share-error').textContent=e.message||'That didn’t work. Check your connection and try again.'}};
 $('share-make').onclick=()=>setShare('POST');$('share-stop').onclick=()=>setShare('DELETE');
 $('share-send').onclick=async()=>{const url=$('share-link').value;try{if(navigator.share)await navigator.share({title:`${me.name}’s national parks`,url});else{await navigator.clipboard.writeText(url);$('share-send').textContent='Copied'}}catch{}};
@@ -668,7 +687,7 @@ $('login').onclick=()=>attempt('login');
 $('looks').insertAdjacentHTML('beforeend',Object.entries(LOOKS).map(([k,v])=>`<label data-look="${k}"><i></i><span><input type="radio" name="look" id="look-${k}" value="${k}">${v}</span></label>`).join(''));
 $('looks').onchange=e=>{setLook(e.target.value);change('PUT','/theme/'+look)};
 $('pines').setAttribute('d',Array.from({length:46},(_,i)=>{const x=i*27,h=44+(i*37%34);return`M${x-11} 352L${x} ${352-h} ${x+11} 352z`}).join(''));
-setLook(look);status();if(location.hostname.startsWith('qa-'))document.querySelector('h1').append(' QA');
+setLook(look);status();if(location.hostname.startsWith('qa-'))$('home').append(' QA');
 drawQuiz();route();sync();addEventListener('online',sync);
 }</script>
 </body>
