@@ -5,6 +5,7 @@
 <title>National park finder</title>
 <meta name="claude:search" content="An interactive flowchart quiz for choosing a US national park. Answer questions to narrow 64 parks to one, search parks by name, state or scenery, pack a backpack of places to go, log visits by date, year or decade, and open a page for each park with best seasons, what makes it special, and official and blog links. Illustrated park signs over a layered landscape, with four selectable colour themes. Also a park passport, visit tracker, bucket list or checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" id="icon">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;800&display=swap">
 <style>
 :root,[data-look=trail]{color-scheme:light;--sky:#8fcbd6;--glow:#fbe3b0;--far:#7fa79a;--mid:#4c7a55;--near:#24452f;--bg:#fffdf7;--ink:#2b2118;--soft:#6a5b4c;--line:#dccfb8;--card:#f4ead6;--wood:#5a3822;--sand:#f7e3c0;--hot:#b8450f;--on:#fff}
@@ -318,6 +319,8 @@ function scene({name,art}){
   'cliff houses':()=>sky('#e0a871')+path('#5b3427','M0 26Q60 6 120 26V58H0z')+[[20,40,16],[36,32,12],[50,42,18],[70,28,13],[84,38,18]].map(([X,y,w])=>box('#e7bd85',X,y,w,60-y)+box('#c49461',X+w-3,y,3,60-y)+box('#4a2a20',X+4,y+6,3,5)).join('')+hill('#b77747',60,2)+pines(D,70,6,9)
   })[art]();
 }
+// Tab icon: the middle of a park's scene in a rounded square, or mountain peaks off a park page
+const icon=p=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 0 70 70"><clipPath id="i"><rect x="25" width="70" height="70" rx="14"/></clipPath><g clip-path="url(#i)">${scene(p||{name:'National park finder',art:'peaks'})}</g></svg>`);
 const SHAPE='M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z';let uid=0;
 function sign(p){
   const id='c'+uid++,w=p.name.split(' ');let lines=[p.name];
@@ -390,7 +393,7 @@ function drawQuiz(focus){
 const card=(p,pack)=>{const d=datesOf(p);return`<div class="card"><button data-open="${p.id}" aria-label="${p.name}, ${p.state}${d.length?', visited '+plural(d.length,'time'):''}">${sign(p)}${pack?`<span>${p.state}</span>`:''}${d.length?`<span><b>${pack?last(d):'Visited'}</b></span>`:''}</button>${pack?packButton(p):''}</div>`};
 let view='quiz',parkNow=null,backTo=0,inside=false;
 const showView=()=>{const p=parkNow,f=view==='find';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!p&&b.dataset.view===view));
-  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('finder').hidden=$('find-parks').hidden=p||!f;$('park').hidden=$('park-hero').hidden=!p;document.title=(p?p.name+' · ':'')+'National park finder'};
+  $('quiz').hidden=$('quiz-parks').hidden=p||f;$('finder').hidden=$('find-parks').hidden=p||!f;$('park').hidden=$('park-hero').hidden=!p;document.title=(p?p.name+' · ':'')+'National park finder';$('icon').href=icon(p)};
 function setView(v){view=v;if(parkNow){backTo=0;location.hash=''}else showView();if(v==='find')$('search').focus({preventScroll:true})}
 function route(){const p=PARKS.find(p=>'#'+p.id===location.hash)||null,was=parkNow;if(p&&!was)backTo=scrollY;parkNow=p;if(p)drawPark(p);showView();scrollTo(0,p?0:was?backTo:scrollY);if(p&&inside)$('park-name').focus({preventScroll:true})}
 function openPark(p){document.querySelectorAll('dialog[open]').forEach(d=>d.close());inside=true;location.hash=p.id}
