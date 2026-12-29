@@ -2,7 +2,15 @@
   "name": "park-finder",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
-  "dependencies": { "@simplewebauthn/server": "14.2.1" },
-  "devDependencies": { "wrangler": "4.177.0" }
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --host localhost:8787",
+    "setup": "wrangler r2 bucket create park-finder --update-config=false && wrangler r2 bucket lifecycle add park-finder old-challenges challenges/ --expire-days 1 -y && wrangler r2 bucket lifecycle add park-finder old-sessions sessions/ --expire-days 180 -y",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.2.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
 }

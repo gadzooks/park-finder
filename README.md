@@ -18,15 +18,21 @@ stand-in for R2, so nothing touches your Cloudflare account.
 
 ## Put it online
 
-Turn on R2 in the Cloudflare dashboard, then:
+The site runs at https://nps.weekendwanderings.com, set in `wrangler.jsonc`. The domain has to be
+active in the same Cloudflare account, with no existing CNAME record for `nps`. Deploying creates
+the DNS record and certificate.
 
+Turn on R2 in the Cloudflare dashboard, then run this once:
+
+    npm install
     npx wrangler login
-    npx wrangler r2 bucket create park-finder
-    npx wrangler r2 bucket lifecycle add park-finder old-challenges challenges/ --expire-days 1
-    npx wrangler r2 bucket lifecycle add park-finder old-sessions sessions/ --expire-days 180
+    npm run setup
+
+That creates the R2 bucket and two rules that clear out used sign-in data. Then:
+
     npm run deploy
 
-The two lifecycle lines clear out used sign-in data.
+Or connect this repo under Workers & Pages in the dashboard, and every push to `main` deploys.
 
 ## Accounts
 
@@ -34,8 +40,8 @@ Accounts use passkeys (Face ID, fingerprint or device PIN), so there is no passw
 Recording a visit needs an account. The quiz, search, themes and backpack don't, and a backpack
 filled before signing up moves into the account.
 
-- **Pick the web address before people sign up.** Passkeys are tied to it, so moving from
-  `workers.dev` to your own domain locks out every existing account.
+- **Changing the web address locks out every existing account**, because passkeys are tied to it.
+  The `workers.dev` address is turned off so nobody signs up on the wrong one.
 - There is no recovery by email. Someone who loses their passkey loses access to the account.
 
 ## Change things
