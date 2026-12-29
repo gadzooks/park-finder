@@ -5,6 +5,7 @@ Answer questions, land on a national park, pack the ones you want to see and log
 ## Files
 
 - `public/index.html`: the whole site (flowchart, themes, search, backpack, visit log)
+- `public/guide.js`: what's special, best seasons and links for each park
 - `worker.js`: accounts, plus the API that saves visits, backpack and theme to R2
 - `wrangler.jsonc`: Cloudflare settings
 
@@ -48,6 +49,7 @@ filled before signing up moves into the account.
 
 - Questions: edit `TREE` in `public/index.html`
 - Parks: edit `PARKS`; the third field picks the drawing and is searchable
+- Park pages: edit `public/guide.js`; `*` marks a best season
 - Themes: add a `[data-look=name]` colour block and its name in `LOOKS`
 
 Adding `data-preview` to the `<html>` tag runs the page with no server: accounts are pretend and
