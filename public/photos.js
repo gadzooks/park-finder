@@ -1,14 +1,17 @@
 // @ts-check
 // Turns photos into park visits, all on this device: read when and where each photo was taken,
 // find the park it was taken in, group photos into trips, then compare with visits already logged.
+// Each trip keeps where and when its photos were taken, for its route (see line.js).
 // The page loads this file only when someone opens "Add from photos".
 import { parse } from './vendor/exifr.js';
+import { pack, km } from './line.js';
 
-/** @typedef {{taken: string | null, lat: number | null, lon: number | null}} Photo  taken is YYYY-MM-DD, the camera's own local date */
+/** @typedef {{taken: string | null, at: number | null, lat: number | null, lon: number | null}} Photo  taken is YYYY-MM-DD and at is minutes after midnight, both the camera's own local time */
 /** @typedef {Record<string, number[][]>} Bounds  park id to rings of [lon, lat, ...] in thousandths of a degree (see scripts/bounds.js) */
-/** @typedef {{park: string, from: string, to: string, photos: number}} Trip */
-/** @typedef {Trip & {state: 'new' | 'logged' | 'replace', old?: string}} Plan  old is the rough visit a trip replaces */
-/** @typedef {{trips: Trip[], photos: number, inParks: number, outside: number, noPlace: number, noDate: number}} Found  noPlace has no location, noDate is in a park with no date */
+/** @typedef {{park: string, taken: string, at?: number | null, lat?: number, lon?: number}} Shot  a photo with a date, in a park or (park 'other') not */
+/** @typedef {{park: string, from: string, to: string, photos: number, pts: number[]}} Trip  park is 'other' for a hike outside parks. pts as in line.js */
+/** @typedef {Trip & {state: 'new' | 'logged' | 'replace', old?: string, at?: string}} Plan  old is the rough visit a trip replaces, at the logged visit it matches */
+/** @typedef {{trips: Trip[], hikes: Trip[], photos: number, inParks: number, outside: number, noPlace: number, noDate: number}} Found  hikes are outside parks. noPlace has no location, noDate has no date */
 
 // Only the date and position, as the camera wrote them: no time zone guessing
 const OPTIONS = {
@@ -17,6 +20,7 @@ const OPTIONS = {
 };
 const NEAR_KM = 1; // photos this close to a park's edge count, for entrance signs and visitor centres
 const TRIP_GAP = 2; // days without photos that still count as the same trip
+const HIKE_GAP = 1, HIKE_KM = 15; // outside parks: photos this close in days and distance make one hike
 const SAME_DAYS = 2; // a logged date this close to a trip is the same visit
 
 /** "2019:07:12 14:03:11" to "2019-07-12". Cameras with no clock set write zeros. */
@@ -25,15 +29,22 @@ export function day(/** @type {unknown} */ v) {
   return m && +m[1] > 1900 && +m[2] && +m[3] ? `${m[1]}-${m[2]}-${m[3]}` : null;
 }
 
+/** "2019:07:12 14:03:11" to 843, minutes after midnight. */
+export function clock(/** @type {unknown} */ v) {
+  const m = typeof v === 'string' ? v.match(/^\d{4}[:-]\d\d[:-]\d\d[ T](\d\d):(\d\d)/) : null;
+  return m && day(v) && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+}
+
 /** Reads only the metadata, so even large photos take a moment. Never throws: unreadable photos come back empty. */
 export async function readPhoto(/** @type {Blob | Uint8Array} */ file) {
   try {
     const x = /** @type {Record<string, unknown> | undefined} */ (await parse(file, OPTIONS)) ?? {};
     const lat = x.latitude, lon = x.longitude;
     const placed = typeof lat === 'number' && typeof lon === 'number' && isFinite(lat) && isFinite(lon) && (lat !== 0 || lon !== 0);
-    return { taken: day(x.DateTimeOriginal) ?? day(x.CreateDate), lat: placed ? lat : null, lon: placed ? lon : null };
+    const when = day(x.DateTimeOriginal) ? x.DateTimeOriginal : x.CreateDate;
+    return { taken: day(when), at: clock(when), lat: placed ? lat : null, lon: placed ? lon : null };
   } catch {
-    return { taken: null, lat: null, lon: null };
+    return { taken: null, at: null, lat: null, lon: null };
   }
 }
 
@@ -97,17 +108,34 @@ export function findPark(/** @type {number} */ lat, /** @type {number} */ lon, /
 
 const days = (/** @type {string} */ d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
 
-/** Photos in the same park with no more than TRIP_GAP days between them make one trip. Oldest first. */
-export function trips(/** @type {{park: string, taken: string}[]} */ shots) {
-  const sorted = [...shots].sort((a, b) => a.park.localeCompare(b.park) || a.taken.localeCompare(b.taken));
-  /** @type {Trip[]} */
+const byTime = (/** @type {Shot} */ a, /** @type {Shot} */ b) => a.taken.localeCompare(b.taken) || (a.at ?? 1440) - (b.at ?? 1440);
+
+/** Groups photos into trips, oldest first. Each trip's route has the photos with a time and a place. */
+function group(/** @type {Shot[]} */ sorted, /** @type {(t: Trip, last: Shot, s: Shot) => boolean} */ same) {
+  /** @type {[Trip, Shot[]][]} */
   const out = [];
   for (const s of sorted) {
     const t = out.at(-1);
-    if (t && t.park === s.park && days(s.taken) - days(t.to) <= TRIP_GAP + 1) t.to = s.taken, t.photos++;
-    else out.push({ park: s.park, from: s.taken, to: s.taken, photos: 1 });
+    if (t && same(t[0], /** @type {Shot} */ (t[1].at(-1)), s)) t[0].to = s.taken, t[0].photos++, t[1].push(s);
+    else out.push([{ park: s.park, from: s.taken, to: s.taken, photos: 1, pts: [] }, [s]]);
   }
-  return out.sort((a, b) => a.from.localeCompare(b.from) || a.park.localeCompare(b.park));
+  for (const [t, list] of out) {
+    const start = days(t.from);
+    t.pts = pack(list.flatMap(s => s.at == null || s.lat == null || s.lon == null ? [] : [{ lat: s.lat, lon: s.lon, at: (days(s.taken) - start) * 1440 + s.at }]));
+  }
+  return out.map(x => x[0]).sort((a, b) => a.from.localeCompare(b.from) || a.park.localeCompare(b.park));
+}
+
+/** Photos in the same park with no more than TRIP_GAP days between them make one trip. Oldest first. */
+export function trips(/** @type {Shot[]} */ shots) {
+  const sorted = [...shots].sort((a, b) => a.park.localeCompare(b.park) || byTime(a, b));
+  return group(sorted, (t, _, s) => t.park === s.park && days(s.taken) - days(t.to) <= TRIP_GAP + 1);
+}
+
+/** Outside parks, photos in time order make one hike while each is within HIKE_GAP days and HIKE_KM of the one before. */
+export function hikes(/** @type {Shot[]} */ shots) {
+  const near = (/** @type {Shot} */ a, /** @type {Shot} */ b) => a.lat == null || a.lon == null || b.lat == null || b.lon == null || km({ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }) <= HIKE_KM;
+  return group([...shots].sort(byTime), (_, last, s) => days(s.taken) - days(last.taken) <= HIKE_GAP && near(last, s));
 }
 
 /**
@@ -119,7 +147,8 @@ export function plan(/** @type {Trip[]} */ list, /** @type {Iterable<string>} */
   const keys = [...visits], used = new Set();
   return list.map(/** @returns {Plan} */ t => {
     const mine = keys.filter(k => k.startsWith(t.park + '/')).map(k => k.slice(t.park.length + 1));
-    if (mine.some(w => /^\d{4}-\d\d-\d\d$/.test(w) && days(w) >= days(t.from) - SAME_DAYS && days(w) <= days(t.to) + SAME_DAYS)) return { ...t, state: 'logged' };
+    const at = mine.find(w => /^\d{4}-\d\d-\d\d$/.test(w) && days(w) >= days(t.from) - SAME_DAYS && days(w) <= days(t.to) + SAME_DAYS);
+    if (at) return { ...t, state: 'logged', at };
     const base = (/** @type {string} */ w) => w.split('~')[0], year = t.from.slice(0, 4), decade = year.slice(0, 3) + '0s';
     for (const want of [year, decade, 'unsure']) {
       const old = mine.find(w => base(w) === want && !used.has(w));
@@ -139,8 +168,10 @@ export function plan(/** @type {Trip[]} */ list, /** @type {Iterable<string>} */
  */
 export async function readAll(files, bounds, progress = () => {}, read = readPhoto) {
   const list = Array.from(files);
-  /** @type {{park: string, taken: string}[]} */
+  /** @type {Shot[]} */
   const shots = [];
+  /** @type {Shot[]} */
+  const away = [];
   let next = 0, done = 0, outside = 0, noPlace = 0, noDate = 0;
   const worker = async () => {
     while (next < list.length) {
@@ -149,10 +180,10 @@ export async function readAll(files, bounds, progress = () => {}, read = readPho
       if (p.lat === null || p.lon === null) { noPlace++; continue }
       const park = findPark(p.lat, p.lon, bounds);
       if (!park) outside++;
-      else if (!p.taken) noDate++;
-      else shots.push({ park, taken: p.taken });
+      if (!p.taken) noDate++;
+      else (park ? shots : away).push({ park: park ?? 'other', taken: p.taken, at: p.at, lat: p.lat, lon: p.lon });
     }
   };
   await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
-  return { trips: trips(shots), photos: list.length, inParks: shots.length, outside, noPlace, noDate };
+  return { trips: trips(shots), hikes: hikes(away), photos: list.length, inParks: shots.length, outside, noPlace, noDate };
 }

@@ -190,19 +190,24 @@ function sign(p){
 const PREVIEW='preview' in document.documentElement.dataset; // no server: accounts are pretend
 const mem={},ls={get(k,d){try{return JSON.parse(localStorage.getItem('parks.'+k))??mem[k]??d}catch{return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem('parks.'+k,JSON.stringify(v))}catch{}}};
 let me=ls.get('me',null),owner=ls.get('owner',null),visits=new Set(ls.get('visits',[])),todo=new Set(ls.get('todo',[])),queue=ls.get('queue',[]),holding=false;
+// Routes from photos: keys like zion/2024-05-12 or other/2024-05-12~2, and the routes this browser has (see line.js)
+let trails=new Set(ls.get('trails',[])),trailData=ls.get('trailData',{});
 let look=ls.get('look')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'trail'),trail=ls.get('trail',[]),show='all',shareCode=null,friend=null,friendOn=false,order=[],shownList=[],nearList=[],slide=0,bookStyle=ls.get('book','trail'),spread=new Set(),online=PREVIEW,busy=Promise.resolve(),waiting=null,refresh=()=>{};
-const keep=()=>{ls.set('me',me);ls.set('owner',owner);ls.set('visits',[...visits]);ls.set('todo',[...todo]);ls.set('queue',queue)};
+const keep=()=>{ls.set('me',me);ls.set('owner',owner);ls.set('visits',[...visits]);ls.set('todo',[...todo]);ls.set('queue',queue);
+  for(const k in trailData)if(!trails.has(k))delete trailData[k];ls.set('trails',[...trails]);ls.set('trailData',trailData)};
 async function call(method,url,body){const r=await fetch('/api'+url,{method,body:body&&JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Object.assign(Error(d.error),{status:r.status});return d}
 const sync=()=>busy=busy.then(async()=>{if(PREVIEW)return;try{
   let d=await call('GET','/me');me=d.name?{id:d.id,name:d.name}:null;
   if(me){
     if(owner&&owner!==me.id)queue=[];owner=me.id;
-    if(queue.length){while(queue.length){try{await call(queue[0][0],'/me'+queue[0][1])}catch(e){if(e.status!==400)throw e}queue.shift();keep()}d=await call('GET','/me')}
-    shareCode=d.share??null;if(!queue.length){visits=new Set(d.visits);todo=new Set(d.todo);if(LOOKS[d.theme])setLook(d.theme);else await call('PUT','/me/theme/'+look)}
-  }else if(owner&&!queue.length){visits.clear();todo.clear();owner=null}
+    if(queue.length){while(queue.length){try{await call(queue[0][0],'/me'+queue[0][1],queue[0][2])}catch(e){if(e.status!==400)throw e}queue.shift();keep()}d=await call('GET','/me')}
+    shareCode=d.share??null;if(!queue.length){visits=new Set(d.visits);todo=new Set(d.todo);trails=new Set(d.trails);if(LOOKS[d.theme])setLook(d.theme);else await call('PUT','/me/theme/'+look)}
+  }else if(owner&&!queue.length){visits.clear();todo.clear();trails.clear();owner=null}
   online=true}catch{online=false}keep();drawList();refresh();status()});
-function change(method,url){if(!PREVIEW&&method)queue.push([method,url]);if(holding)return;keep();drawList();refresh();if(me)sync()} // with holding set, call change() once at the end
-function setVisit(p,when,on){const k=p.id+'/'+when;if(visits.has(k)===on)return;on?visits.add(k):visits.delete(k);change(on?'PUT':'DELETE','/visits/'+k)}
+function change(method,url,body){if(!PREVIEW&&method)queue.push(body?[method,url,body]:[method,url]);if(holding)return;keep();drawList();refresh();if(me)sync()} // with holding set, call change() once at the end
+function setVisit(p,when,on){const k=p.id+'/'+when;if(visits.has(k)===on)return;on?visits.add(k):visits.delete(k);if(!on)dropTrail(k);change(on?'PUT':'DELETE','/visits/'+k)}
+function setTrail(k,r){trails.add(k);trailData[k]=r;change('PUT','/trails/'+k,r)}
+function dropTrail(k){if(!trails.has(k))return;trails.delete(k);delete trailData[k];change('DELETE','/trails/'+k)}
 function addVisit(p,when){ // rough dates can repeat: two trips in 2019 become 2019 and 2019~2
   if(!/-/.test(when)){let n=1,k=when;while(visits.has(p.id+'/'+k)&&n<99)k=when+'~'+ ++n;when=k}
   setVisit(p,when,true)}
@@ -231,7 +236,7 @@ async function signIn(kind,name){
 }
 async function signOut(){
   if(!PREVIEW){if(queue.length)await sync();if(queue.length)throw Error('Some changes haven’t saved yet. Connect to the internet, then sign out.');await call('POST','/logout')}
-  me=owner=shareCode=null;visits.clear();todo.clear();queue=[];keep();drawList();status()}
+  me=owner=shareCode=null;visits.clear();todo.clear();trails.clear();queue=[];keep();drawList();status()}
 
 /* ---------- Drawing the page ---------- */
 const age=w=>w.startsWith('unsure')?'0':w.replace('s','');
@@ -278,7 +283,7 @@ function drawFriend(){const f=friend,gs=f.state==='ok'?groups(f.visits):[],packe
   $('friend-note').textContent={loading:'Opening their list…',gone:'This link has been turned off.',error:'This list couldn’t load. Check your connection and try again.'}[f.state]
     ||(f.sample?'An example passport with made-up trips.':gs.length?'':f.mine&&!me?'Create an account to keep a passport of the parks you’ve been to. Log a visit on any park’s page, or add them from your photos.':f.mine?'No visits yet. Open any park and tap Log visit, or add them from your photos.':`${f.name} hasn’t logged any visits yet.`);
   $('book-styles').hidden=!gs.length;all('[data-book]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===bookStyle)));
-  $('book').innerHTML=gs.length?BOOKS[bookStyle](gs,f,packed):'';
+  $('book').innerHTML=gs.length?BOOKS[bookStyle](gs,f,packed):'';if(f.mine)drawHikes();else $('hikes').innerHTML='';
   $('friend-packed').hidden=f.mine||f.sample||!packed.length;$('friend-pack').innerHTML=packed.map(p=>`<div class="card"><button data-open="${p.id}" aria-label="${p.name}">${sign(p)}<span>${p.state}</span></button></div>`).join('');
   $('friend-leave').textContent=f.sample?'Back':'Find your own parks';$('friend-leave').hidden=f.mine;$('book-more').hidden=!f.mine||!!gs.length;
   $('my-acts').hidden=!f.mine;$('book-photos').className=me?'main':'plain';$('book-share').hidden=!me||!gs.length;$('book-join').hidden=!!me}
@@ -323,6 +328,15 @@ const BOOKS={
       <div class="facts">${t.facts.map(([a,b])=>`<p>${a}<b>${b}</b></p>`).join('')}</div>`
       +gs.map((g,gi)=>{const many=g.l.length>3;return `<section class="yr"><h3 class="${/^\d{4}$/.test(g.k)?'':'word'}">${g.k}<small>${plural(g.l.length,'park')}</small></h3>${many?`<p class="soft">Swipe to see all ${g.l.length} →</p>`:''}<div class="${many?'many':''}" ${many?`role="group" aria-label="${g.k}"`:''}>`
         +g.l.map((e,j)=>`<button data-open="${e.p.id}" style="--r:${many?TILT[j%6]/3:0}deg" aria-label="${e.p.name}, ${nice(e.w)}">${sign(e.p)}${e.label}</button>`).join('')+'</div></section>'}).join('')}};
+// Routes outside parks sit under the passport, by year. Share links leave them out.
+const tried=new Set();
+async function drawHikes(){const ks=[...trails].filter(k=>k.startsWith('other/')).sort().reverse(),L=ks.length?await loadLine().catch(()=>null):null,years={};
+  for(const k of ks)(years[k.slice(6,10)]??=[]).push(k);
+  $('hikes').innerHTML=ks.length?`<h3 class="sub">Other hikes</h3><p class="soft">Routes from your photos outside national parks.</p>`+Object.entries(years).sort((a,b)=>+b[0]-+a[0]).map(([y,l])=>`<h4>${y}</h4><ul class="trips">${l.map(k=>{const r=trailData[k],d=nice(k.slice(6)),name=r?.name||'Hike';
+    return `<li><button class="hike" data-route="${k}" data-title="${esc(name)}, ${d}">${r&&L?sketch(L,r):'<span class="sketch"></span>'}<span><b>${esc(name)}</b><small>${d}${r&&L&&r.pts.length>3?` · about ${L.miles(r).toFixed(1)} mi`:''}</small></span></button></li>`}).join('')}</ul>`).join(''):'';
+  // Routes saved on another device load here the first time
+  const miss=ks.filter(k=>!trailData[k]&&!tried.has(k));if(!miss.length||!me||PREVIEW)return;
+  for(const k of miss){tried.add(k);try{trailData[k]=await call('GET','/me/trails/'+k)}catch{}}keep();drawHikes()}
 const stats=t=>`<div class="stats">${[[t.n,'parks'],[t.v,'visits'],[t.states,'states'],[64-t.n,'to go']].map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('')}</div>`;
 function openPark(p){document.querySelectorAll('dialog[open]').forEach(d=>/** @type {HTMLDialogElement} */(d).close());inside=true;location.hash=p.id}
 /* ---------- Map and months ---------- */
@@ -381,7 +395,7 @@ function drawPark(p){
   <input id="year" type="number" inputmode="numeric" min="1900" max="${y}" placeholder="Year, like 2012" required aria-label="Visit year">
   <select id="decade" aria-label="Visit decade">${Array.from({length:(y-1900)/10+1|0},(_,i)=>`<option>${(y/10|0)*10-i*10}s</option>`).join('')}</select><button class="main">Add visit</button></form></section>
   <section><details><summary>How the quiz gets here</summary><p class="soft">${p.path.slice(1).map(([q,a])=>`${q} <b>${a}</b>`).join('<br>')}</p></details></section>`;
-  refresh=()=>{$('park-pack').innerHTML=packButton(p,'side');$('dates').innerHTML=datesOf(p).map(d=>`<li>${nice(d)}<button class="plain" data-remove="${d}" aria-label="Remove ${nice(d)}">Remove</button></li>`).join('')||'<li class="soft">No visits yet. Add as many as you like.</li>'};
+  refresh=()=>{$('park-pack').innerHTML=packButton(p,'side');$('dates').innerHTML=datesOf(p).map(d=>`<li>${nice(d)}<span class="row">${trails.has(p.id+'/'+d)?`<button class="plain" data-route="${p.id}/${d}" data-title="${p.name}, ${nice(d)}" aria-label="Route on ${nice(d)}">Route</button>`:''}<button class="plain" data-remove="${d}" aria-label="Remove ${nice(d)}">Remove</button></span></li>`).join('')||'<li class="soft">No visits yet. Add as many as you like.</li>'};
   const kind=()=>$('add').elements.kind.value,swap=()=>['date','year','decade'].forEach(k=>$(k).hidden=$(k).disabled=k!==kind());
   refresh();swap();$('add').onchange=swap;
   $('add').onsubmit=e=>{e.preventDefault();const k=kind(),when=k==='unsure'?k:$(k).value;if(me)addVisit(p,when);else askAccount(()=>addVisit(p,when))};
@@ -389,30 +403,95 @@ function drawPark(p){
   $('to-visits').onclick=()=>$('visits').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 
+/* ---------- Routes from photos: the work is in line.js. Leaflet draws them on OpenTopoMap's maps ---------- */
+let lineKit=null,mapKit=null,map=null,routeKey=null,routeUrl='';
+const loadLine=()=>lineKit??=import('./line.js').catch(e=>{lineKit=null;throw e});
+// Leaflet and the map pictures load only when someone opens a route
+const loadMap=()=>mapKit??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='/vendor/leaflet.css';j.src='/vendor/leaflet.js';
+  j.onload=()=>ok(window.L);j.onerror=()=>{mapKit=null;c.remove();j.remove();no(Error('Map didn’t load'))};document.head.append(c,j)});
+/** Snaps a trip's route to paths through our server. Without one it keeps straight lines, to try again later. */
+async function matchRoute(pts){const L=await loadLine();
+  if(pts.length<=3)return{legs:[],name:null,matched:true};
+  if(!PREVIEW&&navigator.onLine)try{return{...await call('POST','/match',{pts}),matched:true}}catch{}
+  return{legs:L.straight(pts),name:null,matched:false}}
+const clockOf=at=>new Date(2000,0,1,(at%1440)/60|0,at%60).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const dayOf=(r,at)=>(([y,m,d])=>new Date(y,m-1,+d+Math.floor(at/1440)))(r.day.split('-'));
+/** One line about a route: how far, which trail, when. */
+function routeSum(L,r){const ps=L.points(r.pts),a=ps[0]?.at,b=ps.at(-1)?.at;if(!ps.length)return'';
+  const days=Math.floor(b/1440)>Math.floor(a/1440),when=days?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).formatRange(dayOf(r,a),dayOf(r,b)):ps.length>1?`${clockOf(a)} to ${clockOf(b)}`:clockOf(a);
+  return[ps.length>1?`About ${L.miles(r).toFixed(1)} mi`:'',r.name,when,plural(ps.length,'spot')].filter(Boolean).join(' · ')}
+/** A small drawing of a route, for lists. */
+function sketch(L,r,w=64,h=48){const ls=L.lines(r),ps=L.points(r.pts),all=[...ps,...ls.flatMap(l=>l.path)];if(!all.length)return'';
+  const k=Math.cos(all[0].lat*Math.PI/180),xs=all.map(p=>p.lon*k),ys=all.map(p=>p.lat),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const f=(Math.min(w,h)-12)/Math.max(x1-x0,y1-y0,.002),ox=(w-(x1-x0)*f)/2,oy=(h-(y1-y0)*f)/2,x=p=>(ox+(p.lon*k-x0)*f).toFixed(1),y=p=>(oy+(y1-p.lat)*f).toFixed(1);
+  return `<svg class="sketch" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" rx="8"/>${ls.map(l=>`<path class="${l.walked?'on':'off'}" d="M${l.path.map(p=>x(p)+' '+y(p)).join('L')}"/>`).join('')}${ps.map((p,i)=>`<circle r="${i&&i<ps.length-1?1.8:3.2}" cx="${x(p)}" cy="${y(p)}"/>`).join('')}</svg>`}
+/** Opens a route on a map: a saved one by its key, or one not saved yet (which can still be on its way). */
+async function openRoute(k,title,r=k&&trailData[k]){
+  routeKey=k;map?.remove();map=null;$('route-name').textContent=title;$('route-sum').textContent='';$('route-note').textContent='Loading the map…';$('route-gpx').hidden=true;$('route-drop').hidden=!k;$('route').showModal();
+  try{
+    r=await r;if(!r){r=await call('GET','/me/trails/'+k);trailData[k]=r;keep()}
+    if(!r.matched&&k&&me){const m=await matchRoute(r.pts);if(m.matched){r={...r,...m};setTrail(k,r)}}
+    const [L,Lf]=await Promise.all([loadLine(),loadMap()]);if(routeKey!==k||!$('route').open)return;
+    const ps=L.points(r.pts),ls=L.lines(r),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    map=Lf.map('route-map',{zoomAnimation:!still,fadeAnimation:!still,markerZoomAnimation:!still,tap:false});map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    Lf.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · <a href="https://opentopomap.org">OpenTopoMap</a> CC-BY-SA'}).addTo(map);
+    ls.forEach(l=>Lf.polyline(l.path.map(p=>[p.lat,p.lon]),{className:'route-line'+(l.walked?'':' off')+(l.day%2?' alt':''),interactive:false}).addTo(map));
+    ps.forEach((p,i)=>Lf.circleMarker([p.lat,p.lon],{radius:i===0||i===ps.length-1?8:5,className:'route-dot'+(i===0?' start':i===ps.length-1?' end':''),interactive:false}).addTo(map));
+    map.fitBounds([...ps,...ls.flatMap(l=>l.path)].map(p=>[p.lat,p.lon]),{padding:[28,28],maxZoom:16,animate:false});
+    $('route-sum').textContent=routeSum(L,r);
+    $('route-note').textContent=!r.matched?'Not matched to paths yet. It will be next time you open it online.':r.legs.includes(null)?'Dashed lines go straight from photo to photo, where no path was found or you drove.':'';
+    URL.revokeObjectURL(routeUrl);routeUrl=URL.createObjectURL(new Blob([L.gpx(r,title)],{type:'application/gpx+xml'}));
+    Object.assign($('route-gpx'),{href:routeUrl,download:fold(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.gpx',hidden:false});
+  }catch{$('route-note').textContent='The route didn’t load. Check your connection and try again.'}}
+
 /* ---------- Visits from photos: read on this device, never uploaded. The work is in photos.js ---------- */
-let kit=null,trips=[];
+let kit=null,trips=[],hikes=[],routes=[],reads=0;
 const loadKit=()=>kit??=Promise.all([import('./photos.js'),fetch('/bounds.json').then(r=>{if(!r.ok)throw Error(r.statusText);return r.json()})]).catch(e=>{kit=null;throw e});
 const span=t=>{const d=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).formatRange(d(t.from),d(t.to))};
 // Light the blazes: the ones before n are done, n is where the person is now
 // The scene runs on one 20 s clock, 4 s a step. Showing a step restarts it there, paused
 function flowAt(i){const f=$('flow');f.classList.remove('run');void f.offsetWidth;f.style.setProperty('--at',i==null?'0s':`-${i*4+3}s`);f.classList.add('run');f.classList.toggle('paused',i!=null);$('flow-play').textContent=i==null?'Pause':'Play'}
-function openPhotos(){$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;trips=[];loadKit().catch(()=>{})}
+function openPhotos(){reads++;$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML=$('photo-hikes').innerHTML='';$('photo-add').hidden=$('photo-routes-box').hidden=$('photo-hikes-box').hidden=true;trips=[];hikes=[];routes=[];loadKit().catch(()=>{})}
+const hikeName=(h,r)=>r?.name||'Hike, '+span(h);
+// A trip already logged can still add its route, once
+const tripKey=t=>t.park+'/'+(t.state==='logged'?t.at:t.from),addsRoute=t=>t.pts.length>0&&!trails.has(tripKey(t));
 async function readPhotos(files){const n=files.length;if(!n)return;
-  openPhotos();$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
+  openPhotos();const gen=reads;$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
   try{const [m,bounds]=await loadKit(),f=await m.readAll(files,bounds,d=>{if(d%10===0)$('photo-note').textContent=`Read ${d} of ${n}…`});
-    trips=m.plan(f.trips,visits).filter(t=>PARKS.some(p=>p.id===t.park));
+    trips=m.plan(f.trips,visits).filter(t=>PARKS.some(p=>p.id===t.park));hikes=f.hikes;
     if(f.noPlace===n){$('photo-note').textContent='None of these photos had a location. Some phones remove it when a website asks for photos. Try picking them from Files, or from a computer.';return}
     const skip=[['no location',f.noPlace],['no date',f.noDate]].filter(x=>x[1]).map(x=>`${x[1]} with ${x[0]}`).join(', ');
     $('photo-note').textContent=`Read ${plural(n,'photo')}.`+(skip?` Skipped ${skip}.`:'');
-    $('photo-found').textContent=(trips.length?`Found ${plural(trips.length,'trip')}.`:'None of these photos were taken in a national park.')+(f.outside?` ${f.outside} taken outside parks.`:'');
-    $('photo-trips').innerHTML=trips.map((t,i)=>{const p=PARKS.find(p=>p.id===t.park),done=t.state==='logged';
-      return `<li><label><input type="checkbox" data-trip="${i}" ${done?'disabled':'checked'}>${sign(p)}<span><b>${p.name}</b><small>${span(t)} · ${plural(t.photos,'photo')}</small><small>${done?'Already in your passport':t.old?`Replaces “${nice(t.old)}”`:'New visit'}</small></span></label></li>`}).join('');
-    countPhotos()}
+    $('photo-found').textContent=(trips.length?`Found ${plural(trips.length,'trip')} to national parks.`:'None of these photos were taken in a national park.')+(hikes.length?` ${plural(hikes.length,'hike')} outside parks.`:'');
+    const seeRoute=(i,label)=>`<button class="route" data-trip-route="${i}" aria-label="See the route: ${label}"><span class="sketch"></span>Route</button>`;
+    $('photo-trips').innerHTML=trips.map((t,i)=>{const p=PARKS.find(p=>p.id===t.park),done=t.state==='logged',more=done&&addsRoute(t);
+      return `<li><label><input type="checkbox" data-trip="${i}" ${done&&!more?'disabled':'checked'}>${sign(p)}<span><b>${p.name}</b><small>${span(t)} · ${plural(t.photos,'photo')}</small><small>${more?'Already in your passport. Adds the route':done?'Already in your passport':t.old?`Replaces “${nice(t.old)}”`:'New visit'}</small></span></label>${t.pts.length?seeRoute(i,p.name):''}</li>`}).join('');
+    $('photo-hikes').innerHTML=hikes.map((h,i)=>`<li><label><input type="checkbox" data-hike="${i}"><span><b data-hike-name="${i}">${hikeName(h)}</b><small>${span(h)} · ${plural(h.photos,'photo')}</small></span></label>${h.pts.length?seeRoute(trips.length+i,hikeName(h)):''}</li>`).join('');
+    $('photo-hikes-box').hidden=!hikes.some(h=>h.pts.length);$('photo-routes-box').hidden=!trips.some(t=>t.pts.length);$('photo-routes').checked=true;
+    countPhotos();
+    // Each row draws its route straight from photo to photo. Nothing leaves the phone until a route is opened or saved
+    const L=await loadLine();if(gen!==reads)return;
+    routes=[...trips,...hikes].map((t,i)=>{if(!t.pts.length)return null;const r={v:1,day:t.from,pts:t.pts,legs:L.straight(t.pts),name:null,matched:false},b=one(`[data-trip-route="${i}"] .sketch`);if(b)b.outerHTML=sketch(L,r);return r})}
   catch{$('photo-note').textContent='';$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
-function countPhotos(){const k=$('photo-trips').querySelectorAll('input:checked').length;$('photo-add').hidden=!trips.length;$('photo-add').disabled=!k;$('photo-add').textContent=k?`Add ${plural(k,'visit')}`:'Pick a trip to add'}
-async function addTrips(){const [m]=await loadKit(),pick=[...$('photo-trips').querySelectorAll('input:checked')].map(c=>trips[+c.dataset.trip]);
+/** Snaps a route in the list to paths, once, and redraws its row. */
+async function snapRow(i){const r=routes[i];if(!r||r.matched)return r;const m=await matchRoute(r.pts);if(!m.matched)return r;
+  const L=await loadLine(),done=routes[i]={...r,...m},b=one(`[data-trip-route="${i}"] .sketch`);if(b)b.outerHTML=sketch(L,done);
+  if(i>=trips.length&&done.name){const h=one(`[data-hike-name="${i-trips.length}"]`);if(h)h.textContent=done.name}return done}
+const picked=box=>[...$(box).querySelectorAll('input:checked')].map(c=>+(c.dataset.trip??c.dataset.hike));
+function countPhotos(){const t=picked('photo-trips'),h=picked('photo-hikes'),newVisits=t.filter(i=>trips[i].state!=='logged').length,more=$('photo-routes').checked?t.length-newVisits:0;
+  const what=[newVisits&&plural(newVisits,'visit'),more&&plural(more,'route'),h.length&&plural(h.length,'hike')].filter(Boolean);
+  $('photo-add').hidden=!trips.length&&!hikes.length;$('photo-add').disabled=!what.length;$('photo-add').textContent=what.length?'Add '+what.join(' and '):'Pick a trip to add'}
+async function addTrips(){const [m]=await loadKit(),pickT=picked('photo-trips'),pickH=picked('photo-hikes'),withRoutes=$('photo-routes').checked;
+  $('photo-add').disabled=true;$('photo-add').textContent='Saving…';
+  const want=[...(withRoutes?pickT:[]),...pickH.map(i=>trips.length+i)],ready=[...routes];
+  for(const i of want)ready[i]=await snapRow(i).catch(()=>routes[i]);$('photo-add').disabled=false;countPhotos();
   // Plan again against the visits as they are now: signing in may have loaded more
-  const save=()=>{holding=true;for(const t of m.plan(pick,visits)){if(t.state==='logged')continue;const p=PARKS.find(p=>p.id===t.park);if(t.old)setVisit(p,t.old,false);addVisit(p,t.from)}holding=false;change();location.hash='passport'};
+  const save=()=>{holding=true;
+    m.plan(pickT.map(i=>trips[i]),visits).forEach((t,j)=>{const i=pickT[j],p=PARKS.find(p=>p.id===t.park);
+      if(t.state!=='logged'){if(t.old)setVisit(p,t.old,false);addVisit(p,t.from)}
+      if(withRoutes&&ready[i]&&addsRoute(t))setTrail(tripKey(t),ready[i])});
+    for(const i of pickH){const h=hikes[i],r=ready[trips.length+i];if(!r)continue;let k='other/'+h.from,n=1;while(trails.has(k)&&n<99)k=`other/${h.from}~${++n}`;setTrail(k,r)}
+    holding=false;change();location.hash='passport'};
   if(me)save();else askAccount(save)}
 
 function askAccount(then=null){waiting=then;$('account-error').textContent='';$('account-name').textContent=then?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
@@ -441,6 +520,8 @@ document.addEventListener('click',e=>{
   else if(d.book){bookStyle=d.book;ls.set('book',bookStyle);drawFriend()}
   else if(d.spread){const k=d.spread,on=!spread.has(k);on?spread.add(k):spread.delete(k);drawFriend();one(on?`[data-y="${k}"]`:`[data-spread="${k}"]`)?.focus()}
   else if(d.flow)flowAt(+d.flow);
+  else if(d.route)openRoute(d.route,d.title||'Route');
+  else if(d.tripRoute){const i=+d.tripRoute,t=[...trips,...hikes][i],p=PARKS.find(p=>p.id===t.park);openRoute(null,(p?p.name:hikeName(t,routes[i]))+', '+span(t),snapRow(i))}
   else if('close' in d)b.closest('dialog').close();
 });
 $('search').oninput=drawList;$('state-pick').onchange=e=>{place=e.target.value;drawList()};$('open-pack').firstChild.innerHTML=BAG;
@@ -462,7 +543,9 @@ addEventListener('touchstart',e=>{const t=e.touches[0];touch=parkNow&&e.touches.
 addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-touch[2]<700)step(dx<0?1:-1);touch=null},{passive:true});
 addEventListener('keydown',e=>{if(parkNow&&/^Arrow(Left|Right)$/.test(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!busyNow(e))step(e.key==='ArrowRight'?1:-1)});addEventListener('hashchange',route);history.scrollRestoration='manual';
 $('open-pack').onclick=()=>{$('prefs').close();drawPack();$('pack').showModal()};
-$('book-photos').onclick=$('dock-photos').onclick=()=>{location.hash='photos'};$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=countPhotos;$('photo-add').onclick=addTrips;
+$('book-photos').onclick=$('dock-photos').onclick=()=>{location.hash='photos'};$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=$('photo-hikes').onchange=$('photo-routes').onchange=countPhotos;$('photo-add').onclick=addTrips;
+$('route-drop').onclick=()=>{if(routeKey)dropTrail(routeKey);$('route').close()};
+$('route').onclose=()=>{map?.remove();map=null;routeKey=null};
 $('flow-play').onclick=()=>{const p=$('flow').classList.toggle('paused');$('flow-play').textContent=p?'Play':'Pause'};
 $('pick').onclick=()=>{const l=PARKS.filter(p=>todo.has(p.id));openPark(l[Math.random()*l.length|0])};
 $('account-button').onclick=async()=>{if(!me){$('prefs').close();return askAccount()}try{await signOut()}catch(e){$('who-error').textContent=e.message}};

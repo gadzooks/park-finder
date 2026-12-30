@@ -9,16 +9,18 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `public/app.js`: all page code, with the quiz (`TREE`) and park list (`PARKS`). A module, type checked
   with looser settings (`tsconfig.page.json`); `types/page.d.ts` describes the globals `guide.js` leaves
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
-- `public/photos.js`: turns photos into visits (read metadata, match to a park, group into trips). An ES
-  module the page imports only when someone opens "Add from photos"
+- `public/photos.js`: turns photos into visits (read metadata, match to a park, group into trips and
+  hikes). An ES module the page imports only when someone opens "Add from photos"
+- `public/line.js`: routes from photos (pack the points, snap legs to paths, miles, GPX, checks). No
+  imports, so the page, `photos.js` and `worker.js` all share it
 - `public/bounds.json`: each park's outline, built by `npm run bounds` (`scripts/bounds.js`) from the
   Park Service's public boundary data
-- `public/vendor/exifr.js`: a copy of exifr's lite build, made by `npm run vendor`. A test fails if it
-  drifts from the installed version
-- `test/`: `node:test` tests for `photos.js`. `test/jpeg.js` builds JPEGs with EXIF data, so there are no photo files
+- `public/vendor/`: copies of exifr's lite build and Leaflet 1.9 (`leaflet.js`, `leaflet.css`), made by
+  `npm run vendor`. A test fails if they drift from the installed versions
+- `test/`: `node:test` tests for `photos.js` and `line.js`. `test/jpeg.js` builds JPEGs with EXIF data, so there are no photo files
 - `e2e/`: Playwright smoke tests for the page, at 390px in preview mode. `e2e/site.js` serves `public/` itself, so
   they need no server
-- `worker.js`: passkey accounts and the R2 API
+- `worker.js`: passkey accounts, the R2 API, and `/api/match`, which snaps routes to paths through Valhalla
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
 
@@ -27,8 +29,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - **Mobile first.** Design at 390px wide, then add columns with `min-width` queries. No sideways
   page scroll at 360px. Touch targets are at least 44px, inputs at least 16px.
 - **Minimal code.** Plain HTML, CSS and JavaScript with no framework and no build step. The runtime
-  dependencies are `@simplewebauthn/server` and `exifr` (copied into `public/vendor`, so still no build
-  step). Ask before adding another.
+  dependencies are `@simplewebauthn/server`, `exifr` and `leaflet` (both copied into `public/vendor`, so
+  still no build step). Ask before adding another.
 - **Plain words.** Short labels, sentence case, no jargon.
 
 ## Design choices
@@ -66,6 +68,19 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   two days between them make one trip, saved as an exact date (its first day). A trip near a logged
   exact date is marked as already there. Otherwise it offers to replace a rough visit to that park:
   the same year, then the decade, then "not sure". Signed out, it asks for an account and saves after.
+- Photos outside parks, with at most a day and 15 km between neighbours, make hikes. They are saved
+  only as routes (`other/<date>`), never as visits, and start unticked.
+- A route is where and when each photo of a trip was taken (`public/line.js` has the format), saved
+  only if the person keeps "Also save the routes" ticked or ticks a hike. Rows draw it straight from
+  photo to photo on the phone. Its points leave the phone only when it is opened or saved: then
+  `/api/match` asks Valhalla (`MATCH_URL`, the free FOSSGIS server for now) for walking paths between
+  neighbouring photos, and keeps a path only if it starts and ends within 100 m of the photos and isn't
+  a long way round. Other legs stay straight and dashed; driven legs and nights get none.
+- A route opens in a pop-up map: Leaflet, loaded only then, with OpenTopoMap's tiles and their credit.
+  The line, dots and dark-theme tiles are styled with CSS variables. It has the summary ("About 0.4 mi
+  · Kayenta Trail · 9:00 to 9:27 · 4 spots"), Download GPX and Remove route. Routes show as a Route
+  button on a visit on the park page, and under your own passport as "Other hikes". Share links and
+  `/api/share` leave routes out.
 - A share link (`#share/<code>`) shows the same passport, read-only, plus their backpack.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.
@@ -77,7 +92,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   an account, and the visit being added is saved after sign-up.
 - Visits can be an exact date, a year (`2019`), a decade (`1990s`) or `unsure`. Repeats of a rough
   date get `~2`, `~3`.
-- Each visit and packed park is its own empty R2 object, so two devices can't overwrite each other.
+- Each visit and packed park is its own empty R2 object, and each route its own small JSON object, so
+  two devices can't overwrite each other. Removing a visit removes its route.
 - Changes save in the browser first, then sync through `queue`.
 - The theme is saved to the account. On sign-in the account's theme wins; a new account keeps the
   current one.

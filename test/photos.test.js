@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { day, readPhoto, findPark, trips, plan, readAll } from '../public/photos.js';
+import { day, clock, readPhoto, findPark, trips, hikes, plan, readAll } from '../public/photos.js';
+import { points } from '../public/line.js';
 import { parkId } from '../scripts/bounds.js';
 import { jpeg } from './jpeg.js';
 
@@ -31,12 +32,16 @@ test('readPhoto handles the southern and eastern hemispheres', async () => {
 });
 
 test('readPhoto copes with photos that have no place, or aren’t photos', async () => {
-  assert.deepEqual(await readPhoto(jpeg({ taken: '2019:07:12 14:03:11' })), { taken: '2019-07-12', lat: null, lon: null });
-  assert.deepEqual(await readPhoto(new Uint8Array([1, 2, 3, 4])), { taken: null, lat: null, lon: null });
+  assert.deepEqual(await readPhoto(jpeg({ taken: '2019:07:12 14:03:11' })), { taken: '2019-07-12', at: 843, lat: null, lon: null });
+  assert.deepEqual(await readPhoto(new Uint8Array([1, 2, 3, 4])), { taken: null, at: null, lat: null, lon: null });
 });
 
 test('the vendored exifr is the installed version', () => {
   assert.equal(read('public/vendor/exifr.js'), read('node_modules/exifr/dist/lite.esm.mjs'), 'Run: npm run vendor');
+});
+
+test('the vendored Leaflet is the installed version', () => {
+  for (const f of ['leaflet.js', 'leaflet.css']) assert.equal(read('public/vendor/' + f), read('node_modules/leaflet/dist/' + f), 'Run: npm run vendor');
 });
 
 test('every park has an outline', () => {
@@ -92,15 +97,15 @@ test('trips join nearby days in one park and split long gaps', () => {
     { park: 'zion', taken: '2024-03-23' }, // three days: a new trip
   ];
   assert.deepEqual(trips(shots), [
-    { park: 'zion', from: '2024-03-14', to: '2024-03-19', photos: 4 },
-    { park: 'bryce-canyon', from: '2024-03-15', to: '2024-03-15', photos: 1 },
-    { park: 'zion', from: '2024-03-23', to: '2024-03-23', photos: 1 },
+    { park: 'zion', from: '2024-03-14', to: '2024-03-19', photos: 4, pts: [] },
+    { park: 'bryce-canyon', from: '2024-03-15', to: '2024-03-15', photos: 1, pts: [] },
+    { park: 'zion', from: '2024-03-23', to: '2024-03-23', photos: 1, pts: [] },
   ]);
   assert.deepEqual(trips([]), []);
 });
 
 test('plan spots trips already logged, and replaces rough dates', () => {
-  const t = (/** @type {string} */ park, /** @type {string} */ from, to = from) => ({ park, from, to, photos: 1 });
+  const t = (/** @type {string} */ park, /** @type {string} */ from, to = from) => ({ park, from, to, photos: 1, pts: [] });
   const visits = ['zion/2024-03-17', 'yosemite/2019', 'yosemite/2019~2', 'olympic/2010s', 'acadia/unsure', 'glacier/2023-08-10'];
   const out = plan([
     t('zion', '2024-03-14', '2024-03-15'), // logged two days later
@@ -110,8 +115,8 @@ test('plan spots trips already logged, and replaces rough dates', () => {
     t('glacier', '2023-07-01'), // logged, but on another trip
     t('arches', '2022-04-01'),
   ], visits);
-  assert.deepEqual(out.map(p => [p.park, p.state, p.old]), [
-    ['zion', 'logged', undefined],
+  assert.deepEqual(out.map(p => [p.park, p.state, p.old ?? p.at]), [
+    ['zion', 'logged', '2024-03-17'],
     ['yosemite', 'replace', '2019'],
     ['yosemite', 'replace', '2019~2'],
     ['yosemite', 'new', undefined],
@@ -123,27 +128,57 @@ test('plan spots trips already logged, and replaces rough dates', () => {
 });
 
 test('plan doesn’t mix up parks whose ids start the same way', () => {
-  const [p] = plan([{ park: 'glacier', from: '2020-06-01', to: '2020-06-01', photos: 1 }], ['glacier-bay/2020']);
+  const [p] = plan([{ park: 'glacier', from: '2020-06-01', to: '2020-06-01', photos: 1, pts: [] }], ['glacier-bay/2020']);
   assert.equal(p.state, 'new');
 });
 
 test('readAll sorts photos into parks, outside and missing details', async () => {
   /** @type {import('../public/photos.js').Photo[]} */
   const photos = [
-    { taken: '2024-03-14', lat: 37.2692, lon: -112.9469 }, // Zion
-    { taken: '2024-03-15', lat: 37.2692, lon: -112.9469 },
-    { taken: '2024-03-15', lat: 40.758, lon: -73.9855 }, // New York
-    { taken: null, lat: 37.2692, lon: -112.9469 }, // Zion, no date
-    { taken: '2024-03-15', lat: null, lon: null },
-    { taken: null, lat: null, lon: null },
+    { taken: '2024-03-14', at: 600, lat: 37.2692, lon: -112.9469 }, // Zion
+    { taken: '2024-03-15', at: 540, lat: 37.2592, lon: -112.9507 },
+    { taken: '2024-03-15', at: 1200, lat: 40.758, lon: -73.9855 }, // New York
+    { taken: null, at: null, lat: 37.2692, lon: -112.9469 }, // Zion, no date
+    { taken: '2024-03-15', at: 700, lat: null, lon: null },
+    { taken: null, at: null, lat: null, lon: null },
   ];
   const files = photos.map(() => new Blob());
   /** @type {number[]} */
   const seen = [];
   const found = await readAll(files, bounds, n => seen.push(n), async f => photos[files.indexOf(f)]);
   assert.deepEqual(found, {
-    trips: [{ park: 'zion', from: '2024-03-14', to: '2024-03-15', photos: 2 }],
+    trips: [{ park: 'zion', from: '2024-03-14', to: '2024-03-15', photos: 2, pts: [372692, -1129469, 600, 372592, -1129507, 1980] }],
+    hikes: [{ park: 'other', from: '2024-03-15', to: '2024-03-15', photos: 1, pts: [407580, -739855, 1200] }],
     photos: 6, inParks: 2, outside: 1, noPlace: 2, noDate: 1,
   });
   assert.deepEqual(seen, [1, 2, 3, 4, 5, 6]);
+});
+
+test('clock reads the time of day', () => {
+  assert.equal(clock('2019:07:12 14:03:11'), 14 * 60 + 3);
+  assert.equal(clock('2019-07-12T00:00:00'), 0);
+  assert.equal(clock('0000:00:00 00:00:00'), null);
+  assert.equal(clock('2019:07:12'), null);
+  assert.equal(clock(undefined), null);
+});
+
+test('readPhoto reads the time of day', async () => {
+  assert.equal((await readPhoto(jpeg({ taken: '2024:05:12 09:10:00', lat: 37.27, lon: -112.95 }))).at, 550);
+});
+
+test('a trip’s route is in time order, across days, and leaves out photos with no place', () => {
+  const zion = (/** @type {string} */ taken, /** @type {number} */ at, lat = 37.26, lon = -112.95) => ({ park: 'zion', taken, at, lat, lon });
+  const [t] = trips([zion('2024-03-15', 600, 37.27), zion('2024-03-14', 900), zion('2024-03-14', 480, 37.25), { park: 'zion', taken: '2024-03-14' }]);
+  assert.equal(t.photos, 4);
+  assert.deepEqual(points(t.pts).map(p => [p.lat, p.at]), [[37.25, 480], [37.26, 900], [37.27, 1440 + 600]]);
+});
+
+test('hikes outside parks split on long gaps in time or distance', () => {
+  const at = (/** @type {string} */ taken, /** @type {number} */ lat, /** @type {number} */ lon) => ({ park: 'other', taken, at: 600, lat, lon });
+  const out = hikes([
+    at('2024-06-01', 47.5, -121.7), at('2024-06-02', 47.55, -121.75), // two days, nearby: one hike
+    at('2024-06-02', 48.5, -121.0), // over 100 km away: another
+    at('2024-06-10', 48.5, -121.0), // a week later: another
+  ]);
+  assert.deepEqual(out.map(h => [h.from, h.to, h.photos]), [['2024-06-01', '2024-06-02', 2], ['2024-06-02', '2024-06-02', 1], ['2024-06-10', '2024-06-10', 1]]);
 });

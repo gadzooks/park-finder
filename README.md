@@ -9,6 +9,7 @@ Answer questions, land on a national park, pack the ones you want to see and log
 - `worker.js`: accounts, plus the API that saves visits, backpack and theme to R2
 - `wrangler.jsonc`: Cloudflare settings
 - `public/photos.js`, `public/bounds.json`: adding visits from photos, with each park's outline
+- `public/line.js`: routes from photos, snapped to paths by a Valhalla server (`MATCH_URL` in `wrangler.jsonc`)
 - `test/`: tests for the photo import
 - `e2e/`: browser smoke tests for the page
 
@@ -19,7 +20,7 @@ Answer questions, land on a national park, pack the ones you want to see and log
     npm run typecheck
 
 The first time, run `npx playwright install chromium` for `npm run e2e`. All three run on every push before QA deploys. To refresh park outlines from the Park Service, run
-`npm run bounds`. After updating `exifr`, run `npm run vendor` to copy it into `public/vendor`.
+`npm run bounds`. After updating `exifr` or `leaflet`, run `npm run vendor` to copy them into `public/vendor`.
 
 ## Run it on your computer
 
@@ -69,6 +70,14 @@ Set it up once:
 
 To see which commit is live, open `/version.txt` on either site. Don't also connect the repo to
 Workers Builds in Cloudflare, or every push deploys twice and skips QA.
+
+## Routes
+
+Routes from photos are snapped to paths by a [Valhalla](https://github.com/valhalla/valhalla) server,
+set as `MATCH_URL` in `wrangler.jsonc` (in both places). It starts as the free public server run by
+FOSSGIS, which asks for fair use and promises nothing. To run your own, use Valhalla's Docker image
+with a US OpenStreetMap extract (about 8–16 GB of memory), rebuild it monthly, and change `MATCH_URL`.
+Only `/route` with `costing: pedestrian` is used. Maps use OpenTopoMap's tiles.
 
 ## Accounts
 

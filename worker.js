@@ -2,6 +2,8 @@
 // Accounts are passkeys, so there are no passwords to store. Everything lives in R2:
 //   users/<user>/visits/<park>/<when>    empty object; when = 2024-05-01 | 2024 | 1990s | unsure, then ~2 for a repeat
 //   users/<user>/todo/<park>             empty object
+//   users/<user>/trails/<place>/<when>   a route from photos (see public/line.js); place is a park or 'other',
+//                                        when an exact date, then ~2 for a second hike that day
 //   users/<user>/theme                   theme name
 //   users/<user>/share                   share code, if the person shares their parks
 //   shares/<code>                        { uid, name }, read by anyone with the link
@@ -10,9 +12,11 @@
 //   challenges/<challenge>               { kind, uid, name, expires }, used once
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL as b64 } from "@simplewebauthn/server/helpers";
+import { snap, valid, MAX_BYTES, MAX_PTS } from "./public/line.js";
 
 const ITEM = /^\/api\/me\/(visits\/[a-z-]{3,40}\/(?:\d{4}-\d\d-\d\d|\d{4}|\d{3}0s|unsure)(?:~\d{1,2})?|todo\/[a-z-]{3,40})$/;
 const THEME = /^\/api\/me\/theme\/([a-z]{3,12})$/;
+const TRAIL = /^\/api\/me\/(trails\/[a-z-]{3,40}\/\d{4}-\d\d-\d\d(?:~\d{1,2})?)$/;
 const DAY = 86400, SESSION = 180 * DAY;
 
 const json = (data, status = 200, cookies = []) => {
@@ -26,7 +30,7 @@ const live = d => d && d.expires > Date.now() ? d : null;
 
 export default {
   /** @param {Request} req @param {Env} env */
-  async fetch(req, { BUCKET, LIMIT }) {
+  async fetch(req, { BUCKET, LIMIT, MATCH_URL }) {
     const url = new URL(req.url), path = url.pathname, on = `${req.method} ${path}`;
     const read = async key => (await BUCKET.get(key))?.json();
     const write = (key, data) => BUCKET.put(key, JSON.stringify(data));
@@ -90,8 +94,27 @@ export default {
       } while (page.truncated);
       const under = dir => keys.filter(k => k.startsWith(dir)).map(k => k.slice(dir.length));
       const text = async k => keys.includes(k) ? await (await BUCKET.get(prefix + k))?.text() : null;
-      return { visits: under("visits/"), todo: under("todo/"), theme: await text("theme"), share: await text("share") };
+      return { visits: under("visits/"), todo: under("todo/"), trails: under("trails/"), theme: await text("theme"), share: await text("share") };
     };
+
+    // ---- Snap a route's legs to paths, through a Valhalla server. Open to anyone, so people can see a route before signing up ----
+    if (on === "POST /api/match") {
+      if (!(await LIMIT.limit({ key: "match:" + (req.headers.get("cf-connecting-ip") ?? "local") })).success) return json({ error: "Too many routes at once. Wait a minute and try again." }, 429);
+      const body = await req.json().catch(() => null);
+      const pts = body?.pts;
+      if (!Array.isArray(pts) || pts.length > MAX_PTS * 3 || !valid({ v: 1, day: "2000-01-01", pts, legs: Array(Math.max(0, pts.length / 3 - 1)).fill(null) })) return json({ error: "Bad route" }, 400);
+      const route = async stops => {
+        const r = await fetch(`${MATCH_URL}/route`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "user-agent": `park-finder (${url.origin})` },
+          body: JSON.stringify({ locations: stops.map(p => ({ lat: p.lat, lon: p.lon, type: "break", radius: 50 })), costing: "pedestrian", directions_type: "maneuvers", units: "kilometers" }),
+        });
+        if (!r.ok) throw Error(`Valhalla ${r.status}`);
+        const { trip } = await r.json();
+        return trip.legs.map(l => ({ shape: l.shape, names: l.maneuvers.flatMap(m => (m.street_names ?? []).map(n => [n, m.length])) }));
+      };
+      return json(await snap(pts, route));
+    }
 
     // ---- A shared list: anyone with the link can read it ----
     const code = on.match(/^GET \/api\/share\/([\w-]{16})$/)?.[1];
@@ -125,6 +148,22 @@ export default {
       await BUCKET.put(mine, share);
       return json({ share });
     }
+    // Routes are private: share links leave them out
+    const trail = path.match(TRAIL)?.[1];
+    if (trail && req.method === "GET") {
+      const got = await BUCKET.get(`users/${user.uid}/${trail}`);
+      return got ? new Response(got.body, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : json({ error: "No route here" }, 404);
+    }
+    if (trail && req.method === "PUT") {
+      const text = await req.text();
+      /** @type {import("./public/line.js").Route | null} */
+      let route = null;
+      try { route = text.length <= MAX_BYTES ? valid(JSON.parse(text)) : null; } catch { /* not JSON */ }
+      if (!route) return json({ error: "Bad route" }, 400);
+      await BUCKET.put(`users/${user.uid}/${trail}`, JSON.stringify(route));
+      return json({ ok: true });
+    }
+    if (trail && req.method === "DELETE") { await BUCKET.delete(`users/${user.uid}/${trail}`); return json({ ok: true }); }
     const item = path.match(ITEM)?.[1], theme = path.match(THEME)?.[1];
     if (req.method === "PUT" && item) await BUCKET.put(`users/${user.uid}/${item}`, "");
     else if (req.method === "DELETE" && item) await BUCKET.delete(`users/${user.uid}/${item}`);

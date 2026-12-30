@@ -197,14 +197,14 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
   </section>
   <section id="friend" class="pass" hidden><p class="note" id="friend-note" role="status"></p><div class="acts" id="my-acts"><button class="main" id="book-join">Create account or sign in</button><button class="main" id="book-photos">Add from photos</button><button class="plain" id="book-share">Share</button></div>
     <div class="peaks" id="book-styles" role="group" aria-label="Passport style"><button data-book="trail">Trail</button><button data-book="stamps">Stamp book</button><button data-book="years">Years</button></div>
-    <div id="book"></div>
+    <div id="book"></div><section class="hikes" id="hikes"></section>
     <div id="friend-packed"><h3 class="sub">In their backpack</h3><div class="grid" id="friend-pack"></div></div>
     <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-more">See an example</button></p></section>
   <section id="photos" class="pass how" hidden>
     <p class="kick">ADD TO PASSPORT</p><h2 id="photos-name" tabindex="-1">Turn your photos into visits</h2>
-    <p class="soft">Your phone finds the parks in your photos. The photos never leave it. Only the park and the date of the trips you pick are saved.</p>
+    <p class="soft">Your phone finds the parks in your photos. The photos never leave it. Only the park and the date of the trips you pick are saved, and the route if you choose: where and when each photo was taken.</p>
     <figure class="flow run" id="flow">
-      <svg viewBox="0 0 360 210" role="img" aria-label="How it works. 1, you pick photos. 2, your phone reads the day and place of each one. 3, our server sends park outlines, and your phone checks each place against them. 4, your phone finds the trips and you choose which to keep. 5, only the park and the date are sent to your account. The photos stay on your phone.">
+      <svg viewBox="0 0 360 210" role="img" aria-label="How it works. 1, you pick photos. 2, your phone reads the day, time and place of each one. 3, our server sends park outlines, and your phone checks each place against them. 4, your phone finds the trips and you choose which to keep. 5, only the park and the date are sent to your account, and the route if you choose to save it. The photos stay on your phone.">
         <defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset=".85" style="stop-color:var(--glow)"/></linearGradient></defs>
         <rect width="360" height="210" fill="url(#fsky)"/>
         <path fill="var(--far)" d="M0 150 52 104 98 136 160 86 214 130 262 92 360 146V210H0z"/>
@@ -226,17 +226,21 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
         <g class="a tag" style="animation-name:fTag"><rect x="128" y="50" width="116" height="24" rx="6" fill="var(--hot)"/><text x="186" y="66" text-anchor="middle">Zion · 12 May 2024</text></g>
       </svg>
       <div class="flowbar"><button class="blaze a" data-flow="0" style="--i:0;animation-name:fDot" aria-label="Show step 1">1</button><button class="blaze a" data-flow="1" style="--i:1;animation-name:fDot" aria-label="Show step 2">2</button><button class="blaze a" data-flow="2" style="--i:2;animation-name:fDot" aria-label="Show step 3">3</button><button class="blaze a" data-flow="3" style="--i:3;animation-name:fDot" aria-label="Show step 4">4</button><button class="blaze a" data-flow="4" style="--i:4;animation-name:fDot" aria-label="Show step 5">5</button><button class="plain" id="flow-play">Pause</button></div>
-      <ol class="flowcap" aria-hidden="true"><li class="a" style="--i:0;animation-name:fWin"><b>You pick photos</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Choose photos from your park trips, as many as you like. They stay on your phone.</p></li><li class="a" style="--i:1;animation-name:fWin"><b>Your phone reads the day and place</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">From the notes your camera saved with each photo. It never looks at the picture, and ignores the time of day.</p></li><li class="a" style="--i:2;animation-name:fWin"><b>Our server sends park outlines</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>From our server</span><p class="soft">Your phone downloads the outline of every park and checks each place against them. Within 1 km of a park’s edge counts.</p></li><li class="a" style="--i:3;animation-name:fWin"><b>Your phone finds the trips</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Photos in the same park with no more than two days between them make one trip. You choose which to keep.</p></li><li class="a" style="--i:4;animation-name:fWin"><b>Only the park and the date go up</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span><p class="soft">Like “Zion, 12 May 2024”. The same as logging a visit by hand. The photos stay where they are.</p></li></ol>
+      <ol class="flowcap" aria-hidden="true"><li class="a" style="--i:0;animation-name:fWin"><b>You pick photos</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Choose photos from your park trips, as many as you like. They stay on your phone.</p></li><li class="a" style="--i:1;animation-name:fWin"><b>Your phone reads the day, time and place</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">From the notes your camera saved with each photo. It never looks at the picture. The time puts the photos in order, for the route.</p></li><li class="a" style="--i:2;animation-name:fWin"><b>Our server sends park outlines</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>From our server</span><p class="soft">Your phone downloads the outline of every park and checks each place against them. Within 1 km of a park’s edge counts.</p></li><li class="a" style="--i:3;animation-name:fWin"><b>Your phone finds the trips</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Photos in the same park with no more than two days between them make one trip. Photos outside parks make hikes. You choose which to keep.</p></li><li class="a" style="--i:4;animation-name:fWin"><b>Only the visit goes up, and routes you choose</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span><p class="soft">Like “Zion, 12 May 2024”. The same as logging a visit by hand. A route you save adds the spot and time of each photo. The photos stay where they are.</p></li></ol>
     </figure>
     <div class="pickbox"><input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label>
       <p class="note" id="photo-note" role="status"></p><p class="note" id="photo-found" role="status"></p>
-      <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul><button class="main" id="photo-add" hidden></button></div>
+      <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul>
+      <div id="photo-hikes-box" hidden><h3 class="sub">Hikes outside parks</h3><p class="soft">Saved as routes in your passport, not as park visits. Tick the ones you want.</p><ul class="trips" id="photo-hikes"></ul></div>
+      <label class="check" id="photo-routes-box" hidden><input type="checkbox" id="photo-routes" checked><span>Also save the routes of park trips: where and when each photo was taken</span></label>
+      <button class="main" id="photo-add" hidden></button></div>
     <h3 class="sub">What stays and what’s saved</h3>
     <div class="split">
-      <div class="on"><h4>Stays on your phone</h4><ul><li>The photos, which it never looks at</li><li>Where each one was taken</li><li>The time of day</li><li>Photos taken outside parks</li><li>Trips you untick</li></ul></div>
-      <p class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Park and date only</p>
-      <div class="up"><h4>Saved to your account</h4><ul><li>The park</li><li>The trip’s first day</li></ul><p>You can remove any visit on the park’s page.</p></div>
+      <div class="on"><h4>Stays on your phone</h4><ul><li>The photos, which it never looks at</li><li>Where and when each was taken, unless you save its route</li><li>Hikes outside parks you don’t tick</li><li>Trips you untick</li></ul></div>
+      <p class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Park, date and routes you save</p>
+      <div class="up"><h4>Saved to your account</h4><ul><li>The park</li><li>The trip’s first day</li><li>Routes you save: the spot and time of each photo, to about 10 m</li></ul><p>You can remove any visit on the park’s page, and any route from its map.</p></div>
     </div>
+    <p class="soft">To follow the paths you walked, a route goes through our server to a free trail-matching service built on OpenStreetMap, when you open it or save it. A route’s map comes from OpenTopoMap, which sees the area on screen. Routes aren’t on your share link.</p>
   </section>
   <article id="park" hidden><div id="park-body"></div></article>
   <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service.</footer>
@@ -277,6 +281,23 @@ dialog form{display:flex;flex-wrap:wrap;gap:8px}dialog form input{flex:1 1 170px
 .share{display:grid;gap:10px}.share .row{justify-content:start}.share-link{display:flex;gap:8px}
 .share-link input{flex:1;min-width:0;min-height:44px;font-size:16px;padding-inline:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10px;border-radius:6px}
+/* Routes from photos: small sketches in lists, and a map in a pop-up (Leaflet, OpenTopoMap) */
+.trips li{display:flex;align-items:center;gap:8px}.trips li>label{flex:1;min-width:0}
+.trips .route{flex:none;display:grid;justify-items:center;gap:2px;min-height:44px;padding:4px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13px;font-weight:700}
+.sketch{display:block;width:64px;height:48px;border-radius:8px;background:var(--card)}svg.sketch rect{fill:var(--card)}
+.sketch path{fill:none;stroke:var(--hot);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.sketch path.off{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:3 3}.sketch circle{fill:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--hot)}
+.hikes h4{margin:18px 0 4px;font-size:18px}.hike{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;font:inherit}
+.hike b{display:block}.hike small{display:block;color:var(--soft);font-size:14px}
+.visits li .row{flex:none;gap:6px}
+.routebox{width:min(760px,calc(100vw - 16px));padding:16px}.routebox h2{font-size:24px}
+#route-map{height:min(60vh,520px);border-radius:12px;background:var(--card);font:inherit}
+#route-gpx{display:inline-grid;place-content:center;min-height:44px;color:var(--ink);text-decoration:none}#route-gpx[hidden]{display:none}
+.route-line{stroke:var(--hot);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.route-line.alt{stroke:var(--wood)}
+.route-line.off{stroke:var(--ink);stroke-width:3;stroke-dasharray:6 8}
+.route-dot{fill:var(--bg);fill-opacity:1;stroke:var(--ink);stroke-width:2}.route-dot.start{fill:var(--near)}.route-dot.end{fill:var(--hot)}
+[data-look=night] .leaflet-tile-pane{filter:brightness(.7) saturate(.85)}
+#route-map .leaflet-control-attribution{font-size:11px;line-height:1.4}
 </style>
 <dialog id="prefs" aria-labelledby="prefs-name"><section>
   <div class="bartop"><h2 id="prefs-name">Settings</h2><button class="plain" data-close>Close</button></div>
@@ -293,6 +314,11 @@ code{font-size:16px;overflow-wrap:anywhere;background:var(--card);padding:8px 10
 <dialog id="pack" aria-labelledby="pack-name"><section>
   <div class="bartop"><h2 id="pack-name">Your backpack</h2><button class="plain" data-close>Close</button></div>
   <div class="bag"><p id="pack-note"></p><div class="patches" id="patches"></div><div class="pocket"><button class="main" id="pick">Pick my next trip</button></div></div>
+</section></dialog>
+<dialog id="route" class="routebox" aria-labelledby="route-name"><section>
+  <div class="bartop"><div><h2 id="route-name"></h2><p class="soft" id="route-sum"></p></div><button class="plain" data-close>Close</button></div>
+  <div id="route-map"></div><p class="soft" id="route-note" role="status"></p>
+  <div class="row"><a class="plain" id="route-gpx" hidden>Download GPX</a><button class="plain" id="route-drop">Remove route</button></div>
 </section></dialog>
 <dialog id="account" aria-labelledby="account-name"><section>
   <div class="bartop"><h2 id="account-name">Create an account to log visits</h2><button class="plain" data-close>Close</button></div>
