@@ -40,9 +40,9 @@ test('the vendored exifr is the installed version', () => {
 });
 
 test('every park has an outline', () => {
-  const list = read('public/index.html').match(/const PARKS=`([^`]+)`/)?.[1] ?? '';
+  const list = read('public/app.js').match(/const PARKS=`([^`]+)`/)?.[1] ?? '';
   const ids = list.split('\n').map(l => l.split('|')[0]).filter(n => n !== 'Cahokia Mounds').map(parkId);
-  assert.ok(ids.length >= 63, `only found ${ids.length} parks in index.html`);
+  assert.ok(ids.length >= 63, `only found ${ids.length} parks in app.js`);
   for (const id of ids) {
     assert.ok(bounds[id]?.length, `${id} has no outline`);
     for (const r of bounds[id]) assert.ok(r.length >= 8 && r.length % 2 === 0, `${id} has a broken ring`);

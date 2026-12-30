@@ -1,0 +1,18 @@
+{
+  // The page script (app.js) and guide.js, in the browser. Looser than tsconfig.json: it catches
+  // misspelt names, wrong arguments and wrong properties without typing every small helper.
+  // Not strict: null checks would mean rewriting most lines of a page that already works.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["public/app.js", "public/vendor/*.d.ts", "types/page.d.ts"]
+}

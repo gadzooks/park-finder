@@ -5,7 +5,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 ## Files
 
-- `public/index.html`: markup, CSS and all page code, with the quiz (`TREE`) and park list (`PARKS`)
+- `public/index.html`: markup and CSS
+- `public/app.js`: all page code, with the quiz (`TREE`) and park list (`PARKS`). A module, type checked
+  with looser settings (`tsconfig.page.json`); `types/page.d.ts` describes the globals `guide.js` leaves
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
 - `public/photos.js`: turns photos into visits (read metadata, match to a park, group into trips). An ES
   module the page imports only when someone opens "Add from photos"
@@ -14,6 +16,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `public/vendor/exifr.js`: a copy of exifr's lite build, made by `npm run vendor`. A test fails if it
   drifts from the installed version
 - `test/`: `node:test` tests for `photos.js`. `test/jpeg.js` builds JPEGs with EXIF data, so there are no photo files
+- `e2e/`: Playwright smoke tests for the page, at 390px in preview mode. `e2e/site.js` serves `public/` itself, so
+  they need no server
 - `worker.js`: passkey accounts and the R2 API
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
@@ -100,8 +104,22 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 
 - Run `npm run dev` and open `http://localhost:8787`. Plain `wrangler dev` breaks passkeys.
 - `<html data-preview>` runs the page with no server and pretend accounts. Never deploy it.
-- `npm test` runs the tests and `npm run typecheck` checks the files that start with `// @ts-check`
-  (`photos.js`, tests, scripts and `worker.js`, which has its own `tsconfig.worker.json`). CI runs both
-  before deploying QA. The page script inside `index.html` isn't type checked.
-- The tests don't cover the page. Before pushing, check sign-up, sign-in, a rough date, packing, adding
-  visits from photos, and a park page at 390px.
+- `npm test` runs the unit tests, `npm run e2e` the browser smoke tests, and `npm run typecheck` checks
+  the files that start with `// @ts-check` (`worker.js` and `app.js` each have their own tsconfig). CI runs
+  all three before deploying QA.
+- The smoke tests cover sign-up, sign-in, a rough date, packing, photos, the passport looks, themes and
+  sideways scroll at 360px. Add to them when a change adds a screen or a flow. Passkeys only work on the
+  real site, so check a real sign-in by hand after changing accounts.
+
+## Tooling check
+
+Plain JavaScript with `// @ts-check`, no build step and no framework is a deliberate choice. After each
+change, look again at whether it still fits, and end the summary with one line: "Tooling check: still
+fine" or what has changed. Revisit TypeScript files with a build step, or a UI framework, when any of
+these is true:
+
+- `public/app.js` passes about 2,500 lines or 120 KB (`wc -lc public/*.js worker.js`)
+- there is a second page that shares UI with the first
+- more than one person works on it regularly
+- a bug reached production that strict types or the smoke tests would have caught
+- a dependency arrives that can only be used through a bundler

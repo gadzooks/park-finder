@@ -4,19 +4,21 @@ Answer questions, land on a national park, pack the ones you want to see and log
 
 ## Files
 
-- `public/index.html`: the whole site (flowchart, themes, search, backpack, visit log)
+- `public/index.html`, `public/app.js`: the whole site (flowchart, themes, search, backpack, visit log)
 - `public/guide.js`: what's special, best seasons and links for each park
 - `worker.js`: accounts, plus the API that saves visits, backpack and theme to R2
 - `wrangler.jsonc`: Cloudflare settings
 - `public/photos.js`, `public/bounds.json`: adding visits from photos, with each park's outline
 - `test/`: tests for the photo import
+- `e2e/`: browser smoke tests for the page
 
 ## Tests and types
 
     npm test
+    npm run e2e
     npm run typecheck
 
-Both run on every push before QA deploys. To refresh park outlines from the Park Service, run
+The first time, run `npx playwright install chromium` for `npm run e2e`. All three run on every push before QA deploys. To refresh park outlines from the Park Service, run
 `npm run bounds`. After updating `exifr`, run `npm run vendor` to copy it into `public/vendor`.
 
 ## Run it on your computer
@@ -81,7 +83,7 @@ filled before signing up moves into the account.
 
 ## Change things
 
-- Questions: edit `TREE` in `public/index.html`
+- Questions: edit `TREE` in `public/app.js`
 - Parks: edit `PARKS`; the third field picks the drawing and is searchable
 - Park pages: edit `public/guide.js`; `*` marks a best season
 - Themes: add a `[data-look=name]` colour block and its name in `LOOKS`

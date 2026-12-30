@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - run: echo "$GITHUB_SHA" > public/version.txt
       # Bot Fight Mode challenges GitHub's runners on our domain, so check QA on its workers.dev address.
       # Production has no workers.dev address (passkeys), and runs the build QA just passed, so it isn't checked.

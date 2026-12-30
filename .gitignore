@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 public/version.txt
 worker-configuration.d.ts
+test-results/
+playwright-report/

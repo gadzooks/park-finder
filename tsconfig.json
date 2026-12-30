@@ -1,5 +1,6 @@
 {
-  // Checks the files that start with // @ts-check: the photo import, its tests and scripts.
+  // Checks the files that start with // @ts-check: the photo import, its tests, the browser tests and scripts.
+  // The page script has its own, looser settings in tsconfig.page.json.
   // worker.js has its own settings in tsconfig.worker.json, as the Workers runtime isn't a browser.
   "compilerOptions": {
     "target": "es2024",
@@ -11,5 +12,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["public/photos.js", "public/vendor/*.d.ts", "scripts/*.js", "test/*.js"]
+  "include": ["public/photos.js", "public/vendor/*.d.ts", "scripts/*.js", "test/*.js", "e2e/*.js", "playwright.config.js"]
 }

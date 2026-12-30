@@ -12,6 +12,7 @@ passes() {
   [[ -z "${2:-}" || "$(get "/version.txt?$RANDOM")" == "$2" ]] &&
   get / | grep 'id="quiz"' >/dev/null &&
   get /guide.js | grep 'Yellowstone|yell' >/dev/null &&
+  get /app.js | grep 'const TREE' >/dev/null &&
   get /api/me | grep '"name":null' >/dev/null
 }
 for try in {1..12}; do
