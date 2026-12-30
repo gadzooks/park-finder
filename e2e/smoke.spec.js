@@ -58,6 +58,11 @@ test('signing in, packing and the backpack', async ({ page }) => {
 
 test('photos from a park become a visit', async ({ page }) => {
   await page.goto('/#photos');
+  await expect(page.locator('#photos-name')).toHaveText('Turn photos into visits');
+  // The picker sits above the fold, clear of the dock
+  const pick = await page.locator('.pickfile').boundingBox();
+  const dock = await page.locator('.dock').boundingBox();
+  expect(pick && dock && pick.y + pick.height < dock.y).toBe(true);
   const zion = { lat: 37.2717, lon: -112.9507 };
   await page.locator('#photo-files').setInputFiles([
     { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg({ taken: '2024:05:12 09:10:00', ...zion })) },

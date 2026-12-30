@@ -39,7 +39,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   National Park Service logo or arrowhead, and keep the "not affiliated" line in the footer.
 - Answers are arrow-shaped buttons. Park signs sit directly under them, and any can be tapped at any
   time. There are Back and Start over buttons, not a breadcrumb trail (it confused people).
-- The title goes home (the quiz). A wooden dock floats at the bottom with the three main jobs: Find,
+- The title goes home (the quiz). A wooden dock sits at the bottom with the three main jobs (flush to the edge on phones, floating from 600px): Find,
   Add to passport (`#photos`, it reads photos but never adds them) and Passport. The backpack lives in the account menu and is a pop-up, not a page.
 - Find has sub-tabs Quiz, Search, Map and Months, shown only on Find. They and the passport's looks
   (`.peaks`) are drawn as a mountain range: the chosen one is the tallest peak, with snow. Search covers name,
@@ -60,7 +60,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - Add from photos and Share sit at the top of your own passport. Signed out, it asks for an account.
 - Add to passport (`#photos`) explains itself with an animated scene: the hiker's phone and a cabin for
   our server, with photos, the day and place, park outlines and the trip tag moving between them in five
-  steps (20 s, 4 s each, all on one CSS clock). Numbered buttons jump to a step and Pause stops it. Under
+  steps (20 s, 4 s each, all on one CSS clock), under a full-width "Choose photos" button that stays above the fold. Numbered buttons jump to a step and Pause stops it. Under
   reduced motion it is a still picture and a numbered list. Each caption says where it happens, and the
   page ends with what stays on the phone and what is saved. Keep both true if the photo code changes.
 - "Add from photos" reads each photo's date and GPS position in the browser. Photos are

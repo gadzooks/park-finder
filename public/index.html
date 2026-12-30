@@ -152,14 +152,15 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
 footer{color:var(--soft);font-size:14px;margin-top:44px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 140px}
 /* The dock: a wooden plank floating at the bottom with the three main jobs */
-.dock{position:fixed;z-index:5;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 24px));margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:20px;background:var(--wood);box-shadow:0 6px 20px #0006}
+.dock{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--wood);box-shadow:0 -4px 16px #0004}
+@media(min-width:600px){.dock{bottom:calc(10px + env(safe-area-inset-bottom));width:400px;margin-inline:auto;padding:5px;border-radius:20px;box-shadow:0 6px 20px #0006}}
 .dock button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;border:0;border-radius:15px;background:none;color:var(--sand);font-size:14px;font-weight:700;line-height:1.1;padding:4px}
 .dock i{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--hot);transition:translate .15s}.dock svg{width:26px;height:26px}
 .dock button:hover i{translate:0 -3px}.dock [aria-current=page]{background:color-mix(in srgb,var(--sand) 22%,transparent)}.dock [aria-current=page] i{box-shadow:0 0 0 3px var(--hot)}
 #pack-count{position:absolute;top:-6px;left:24px;min-width:22px;border-radius:11px;background:var(--hot);color:var(--on);font-size:13px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}#pack-count:empty{display:none}
 /* Add to passport: an animated scene of what moves between the hiker's phone and our server */
-.how h2{font-size:clamp(32px,9vw,44px);outline:0;margin-top:0!important}.how>.soft{font-size:17px}
-.pickbox{display:grid;gap:10px;margin-top:22px!important}.pickbox .note{min-height:0;color:var(--ink);font-weight:600}
+.how h2{font-size:clamp(24px,8vw,44px);outline:0;margin-top:0!important}.how>.soft{font-size:17px}
+.pickbox{display:grid;gap:10px;margin-top:20px!important}.pickbox .note{min-height:0;color:var(--ink);font-weight:600}
 .blaze{display:grid;place-content:center;width:44px;height:44px;border-radius:10px;border:3px solid var(--soft);background:var(--bg);color:var(--soft);font-size:21px;font-weight:800;rotate:-5deg;transition:background .2s}
 .flow{display:grid;gap:12px;margin:22px 0 0}.flow svg{display:block;width:100%;height:auto;border-radius:16px}
 .flow text{font:700 11px "National Park",system-ui,sans-serif;fill:var(--ink)}.flow .lab{font-size:12px;fill:var(--sand)}.flow .tag text{fill:var(--on)}
@@ -201,8 +202,14 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
     <div id="friend-packed"><h3 class="sub">In their backpack</h3><div class="grid" id="friend-pack"></div></div>
     <p class="row ends"><button class="main" id="friend-leave"></button><button class="plain" id="book-more">See an example</button></p></section>
   <section id="photos" class="pass how" hidden>
-    <p class="kick">ADD TO PASSPORT</p><h2 id="photos-name" tabindex="-1">Turn your photos into visits</h2>
+    <p class="kick">ADD TO PASSPORT</p><h2 id="photos-name" tabindex="-1">Turn photos into visits</h2>
     <p class="soft">Your phone finds the parks in your photos. The photos never leave it. Only the park and the date of the trips you pick are saved, and the route if you choose: where and when each photo was taken.</p>
+    <div class="pickbox"><input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9l2-4h6l2 4z" fill="currentColor"/><rect x="3" y="8" width="26" height="19" rx="4" fill="currentColor"/><circle cx="16" cy="17.500" r="6" fill="var(--hot)"/></svg>Choose photos</label>
+      <p class="note" id="photo-note" role="status"></p><p class="note" id="photo-found" role="status"></p>
+      <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul>
+      <div id="photo-hikes-box" hidden><h3 class="sub">Hikes outside parks</h3><p class="soft">Saved as routes in your passport, not as park visits. Tick the ones you want.</p><ul class="trips" id="photo-hikes"></ul></div>
+      <label class="check" id="photo-routes-box" hidden><input type="checkbox" id="photo-routes" checked><span>Also save the routes of park trips: where and when each photo was taken</span></label>
+      <button class="main" id="photo-add" hidden></button></div>
     <figure class="flow run" id="flow">
       <svg viewBox="0 0 360 210" role="img" aria-label="How it works. 1, you pick photos. 2, your phone reads the day, time and place of each one. 3, our server sends park outlines, and your phone checks each place against them. 4, your phone finds the trips and you choose which to keep. 5, only the park and the date are sent to your account, and the route if you choose to save it. The photos stay on your phone.">
         <defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset=".85" style="stop-color:var(--glow)"/></linearGradient></defs>
@@ -228,12 +235,6 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
       <div class="flowbar"><button class="blaze a" data-flow="0" style="--i:0;animation-name:fDot" aria-label="Show step 1">1</button><button class="blaze a" data-flow="1" style="--i:1;animation-name:fDot" aria-label="Show step 2">2</button><button class="blaze a" data-flow="2" style="--i:2;animation-name:fDot" aria-label="Show step 3">3</button><button class="blaze a" data-flow="3" style="--i:3;animation-name:fDot" aria-label="Show step 4">4</button><button class="blaze a" data-flow="4" style="--i:4;animation-name:fDot" aria-label="Show step 5">5</button><button class="plain" id="flow-play">Pause</button></div>
       <ol class="flowcap" aria-hidden="true"><li class="a" style="--i:0;animation-name:fWin"><b>You pick photos</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Choose photos from your park trips, as many as you like. They stay on your phone.</p></li><li class="a" style="--i:1;animation-name:fWin"><b>Your phone reads the day, time and place</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">From the notes your camera saved with each photo. It never looks at the picture. The time puts the photos in order, for the route.</p></li><li class="a" style="--i:2;animation-name:fWin"><b>Our server sends park outlines</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>From our server</span><p class="soft">Your phone downloads the outline of every park and checks each place against them. Within 1 km of a park’s edge counts.</p></li><li class="a" style="--i:3;animation-name:fWin"><b>Your phone finds the trips</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Photos in the same park with no more than two days between them make one trip. Photos outside parks make hikes. You choose which to keep.</p></li><li class="a" style="--i:4;animation-name:fWin"><b>Only the visit goes up, and routes you choose</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span><p class="soft">Like “Zion, 12 May 2024”. The same as logging a visit by hand. A route you save adds the spot and time of each photo. The photos stay where they are.</p></li></ol>
     </figure>
-    <div class="pickbox"><input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label>
-      <p class="note" id="photo-note" role="status"></p><p class="note" id="photo-found" role="status"></p>
-      <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul>
-      <div id="photo-hikes-box" hidden><h3 class="sub">Hikes outside parks</h3><p class="soft">Saved as routes in your passport, not as park visits. Tick the ones you want.</p><ul class="trips" id="photo-hikes"></ul></div>
-      <label class="check" id="photo-routes-box" hidden><input type="checkbox" id="photo-routes" checked><span>Also save the routes of park trips: where and when each photo was taken</span></label>
-      <button class="main" id="photo-add" hidden></button></div>
     <h3 class="sub">What stays and what’s saved</h3>
     <div class="split">
       <div class="on"><h4>Stays on your phone</h4><ul><li>The photos, which it never looks at</li><li>Where and when each was taken, unless you save its route</li><li>Hikes outside parks you don’t tick</li><li>Trips you untick</li></ul></div>
@@ -274,7 +275,8 @@ dialog form{display:flex;flex-wrap:wrap;gap:8px}dialog form input{flex:1 1 170px
 .looks i{display:block;height:52px;background:linear-gradient(172deg,var(--sky) 0 30%,var(--glow) 30% 48%,var(--far) 48% 62%,var(--mid) 62% 80%,var(--near) 80%)}.looks span{display:block;padding:8px 10px}
 .bagrow{display:grid;grid-template-columns:48px minmax(0,1fr) 22px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px 8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:left}
 .bagrow:hover{border-color:var(--hot)}.bagrow i svg{display:block;width:48px;height:48px}.bagrow b{display:block;font-size:18px}.bagrow small{display:block;color:var(--soft);font-size:14px}.bagrow .tick{display:none}
-.pickfile{display:inline-grid;place-content:center;justify-self:start;min-height:48px;cursor:pointer}
+.pickfile{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;cursor:pointer}.pickfile svg{width:28px;height:28px;flex:none}
+@media(min-width:600px){.pickfile{justify-self:start;padding-inline:28px}}
 #photo-files{position:absolute;opacity:0;width:1px;height:1px}#photo-files:focus-visible+label{outline:3px solid var(--hot);outline-offset:3px}
 .trips{list-style:none;margin:0;padding:0}.trips li{padding:0;border-bottom:1px solid var(--line)}.trips label{display:grid;grid-template-columns:24px 64px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 0;cursor:pointer}
 .trips input{width:22px;height:22px;margin:0;accent-color:var(--hot)}.trips svg{width:64px;display:block}.trips small{display:block;color:var(--soft);font-size:14px}.trips input:disabled~*{opacity:.6}
