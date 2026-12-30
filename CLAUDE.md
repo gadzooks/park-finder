@@ -52,9 +52,11 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   saved in the browser. Busy years get their own layout in each look: a fanned deck, a crowded
   page of stamps, or a row to swipe. `#passport/sample` is an example with made-up trips.
 - Add from photos and Share sit at the top of your own passport. Signed out, it asks for an account.
-- Add from photos (`#photos`) is a page of five numbered steps drawn as trail blazes that light up as the
-  person goes. Each step says where it happens ("On your phone" or "Sent to your account"), and the page
-  ends with what stays on the phone and what is saved. Keep that page true if the photo code changes.
+- Add to passport (`#photos`) explains itself with an animated scene: the hiker's phone and a cabin for
+  our server, with photos, the day and place, park outlines and the trip tag moving between them in five
+  steps (20 s, 4 s each, all on one CSS clock). Numbered buttons jump to a step and Pause stops it. Under
+  reduced motion it is a still picture and a numbered list. Each caption says where it happens, and the
+  page ends with what stays on the phone and what is saved. Keep both true if the photo code changes.
 - "Add from photos" reads each photo's date and GPS position in the browser. Photos are
   never uploaded. Photos within 1 km of a park's edge count, and photos in the same park with at most
   two days between them make one trip, saved as an exact date (its first day). A trip near a logged

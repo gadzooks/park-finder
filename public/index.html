@@ -157,21 +157,31 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
 .dock i{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--hot);transition:translate .15s}.dock svg{width:26px;height:26px}
 .dock button:hover i{translate:0 -3px}.dock [aria-current=page]{background:color-mix(in srgb,var(--sand) 22%,transparent)}.dock [aria-current=page] i{box-shadow:0 0 0 3px var(--hot)}
 #pack-count{position:absolute;top:-6px;left:24px;min-width:22px;border-radius:11px;background:var(--hot);color:var(--on);font-size:13px;line-height:20px;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}#pack-count:empty{display:none}
-/* Add from photos: a trail of numbered blazes, each saying where the work happens */
+/* Add to passport: an animated scene of what moves between the hiker's phone and our server */
 .how h2{font-size:clamp(32px,9vw,44px);outline:0;margin-top:0!important}.how>.soft{font-size:17px}
-.steps{list-style:none;margin:24px 0 0;padding:0}
-.steps>li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding-bottom:28px}
-.steps>li::before{content:"";position:absolute;left:20px;top:50px;bottom:4px;border-left:4px dotted var(--line)}.steps>li:last-child::before{display:none}
+.pickbox{display:grid;gap:10px;margin-top:22px!important}.pickbox .note{min-height:0;color:var(--ink);font-weight:600}
 .blaze{display:grid;place-content:center;width:44px;height:44px;border-radius:10px;border:3px solid var(--soft);background:var(--bg);color:var(--soft);font-size:21px;font-weight:800;rotate:-5deg;transition:background .2s}
-.steps .done .blaze{border-color:var(--near);background:var(--near);color:var(--sand)}.steps .now .blaze{border-color:var(--hot);background:var(--hot);color:var(--on)}
-[data-look=night] .steps .done .blaze{border-color:var(--far);background:var(--far)}
-.steps h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:21px;padding-top:9px}
-.steps li>div>*+*{margin-top:10px}.steps li>div>p:not([class]){color:var(--soft)}.steps .note{min-height:0;color:var(--ink);font-weight:600}
+.flow{display:grid;gap:12px;margin:22px 0 0}.flow svg{display:block;width:100%;height:auto;border-radius:16px}
+.flow text{font:700 11px "National Park",system-ui,sans-serif;fill:var(--ink)}.flow .lab{font-size:12px;fill:var(--sand)}.flow .tag text{fill:var(--on)}
+.flow .a{transform-box:fill-box;transform-origin:center}
+.flow.run .a{animation-duration:20s;animation-timing-function:ease-in-out;animation-delay:var(--at,0s);animation-iteration-count:infinite}
+.flow.run .flowbar .a,.flow.run .flowcap .a{animation-timing-function:linear;animation-delay:calc(var(--at,0s) + var(--i)*4s - 20s)}
+.flow.paused .a{animation-play-state:paused!important}
+.flowbar{display:flex;align-items:center;gap:8px}.flowbar .blaze{padding:0;font:inherit;font-size:20px;font-weight:800}.flowbar .plain{margin-left:auto}
+.flowcap{display:grid;list-style:none;margin:0;padding:0}.flowcap li{grid-area:1/1}.flowcap b{font-size:18px;margin-right:8px}.flowcap p{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.flowbar{display:none}.flowcap{gap:16px;list-style:decimal;padding-left:24px}.flowcap li{grid-area:auto}}
+@keyframes fPhoto{0%{transform:translate(var(--dx),var(--dy)) rotate(-25deg);opacity:0}4%{opacity:1}14%,100%{transform:none;opacity:1}}
+@keyframes fChip{0%,20%{transform:translate(-30px,20px) scale(.3);opacity:0}25%,37%{transform:none;opacity:1}40%,100%{transform:translate(0,-10px);opacity:0}}
+@keyframes fMaps{0%,40%{transform:translate(206px,-8px) scale(.6);opacity:0}43%{transform:translate(206px,-8px) scale(.8);opacity:1}50%{transform:translate(102px,-62px)}58%,100%{transform:none;opacity:1}}
+@keyframes fSays{0%,42%{opacity:0}45%,57%{opacity:1}60%,100%{opacity:0}}
+@keyframes fPin{0%,61%{transform:translate(0,-24px);opacity:0}65%,100%{transform:none;opacity:1}}
+@keyframes fTag{0%,63%{transform:translate(-64px,-6px) scale(.5);opacity:0}67%,81%{transform:translate(-64px,-6px);opacity:1}88%{transform:none}95%{transform:translate(114px,36px) scale(.35);opacity:1}97%,100%{transform:translate(114px,36px) scale(.3);opacity:0}}
+@keyframes fPing{0%,94%{transform:scale(.4);opacity:0}95%{opacity:1}100%{transform:scale(2.6);opacity:0}}
+@keyframes fWire{0%,40%{stroke-dashoffset:0}58%,82%{stroke-dashoffset:60}95%,100%{stroke-dashoffset:0}}
+@keyframes fWin{0%{opacity:0}2%,18%{opacity:1}20%,100%{opacity:0}}
+@keyframes fDot{0%,19.9%{background:var(--hot);border-color:var(--hot);color:var(--on)}20%,100%{background:var(--bg);border-color:var(--soft);color:var(--soft)}}
 .where{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:2px 10px 2px 6px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;line-height:1.5}
 .where svg{width:16px;height:16px;flex:none}.where.up{background:var(--wood);color:var(--sand)}
-.read{display:grid;margin:0;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.read div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px}.read div+div{border-top:1px solid var(--line)}
-.read dt{font-weight:600}.read dd{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--hot)}.read .no{background:var(--card)}.read .no dt,.read .no dd{color:var(--soft);font-weight:400}
 .split{display:grid;gap:10px;margin-top:12px}.split>div{border-radius:16px;padding:16px}.split h4{margin:0 0 6px;font-size:18px}.split ul{margin:0;padding-left:20px}.split p{margin-top:8px;font-size:14px}
 .split .on{background:var(--card)}.split .up{background:var(--wood);color:var(--sand)}
 .split .go{justify-self:center;display:flex;align-items:center;gap:6px;padding:4px 14px!important;border:2px dashed var(--soft);font-size:14px;font-weight:700;color:var(--soft)}.split .go svg{width:18px;height:18px;rotate:90deg}
@@ -193,26 +203,37 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
   <section id="photos" class="pass how" hidden>
     <p class="kick">ADD TO PASSPORT</p><h2 id="photos-name" tabindex="-1">Turn your photos into visits</h2>
     <p class="soft">Your phone finds the parks in your photos. The photos never leave it. Only the park and the date of the trips you pick are saved.</p>
-    <ol class="steps" id="steps">
-      <li><b class="blaze">1</b><div><h3>Pick photos <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
-        <p>Choose photos from your park trips, as many as you like. Whole albums are fine: photos taken outside parks are skipped.</p>
-        <input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label></div></li>
-      <li><b class="blaze">2</b><div><h3>Read the day and place <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
-        <p>Your browser opens the notes your camera saved with each photo and reads two things.</p>
-        <dl class="read"><div><dt>Day it was taken</dt><dd>Used</dd></div><div><dt>Where it was taken (GPS)</dt><dd>Used</dd></div><div class="no"><dt>Time of day</dt><dd>Ignored</dd></div><div class="no"><dt>The picture, camera and people</dt><dd>Not read</dd></div></dl>
-        <p class="note" id="photo-note" role="status"></p></div></li>
-      <li><b class="blaze">3</b><div><h3>Match to parks <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
-        <p>It downloads the outline of every park, made from the Park Service’s public maps, and checks each place against them. A photo within 1 km of a park’s edge counts. Photos in the same park with no more than two days between them make one trip.</p>
-        <p class="note" id="photo-found" role="status"></p></div></li>
-      <li><b class="blaze">4</b><div><h3>Choose what to keep <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span></h3>
-        <p>You see each trip it found. Untick any you don’t want. A trip already in your passport is marked, and one that matches a rough date, like “2019”, replaces it.</p>
-        <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul><button class="main" id="photo-add" hidden></button></div></li>
-      <li><b class="blaze">5</b><div><h3>Save the visits <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span></h3>
-        <p>Only now does anything leave your phone: the park and the trip’s first day, like “Zion, 12 May 2024”. That’s the same as logging a visit by hand. If you aren’t signed in, it asks you to make an account first.</p></div></li>
-    </ol>
+    <figure class="flow run" id="flow">
+      <svg viewBox="0 0 360 210" role="img" aria-label="How it works. 1, you pick photos. 2, your phone reads the day and place of each one. 3, our server sends park outlines, and your phone checks each place against them. 4, your phone finds the trips and you choose which to keep. 5, only the park and the date are sent to your account. The photos stay on your phone.">
+        <defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset=".85" style="stop-color:var(--glow)"/></linearGradient></defs>
+        <rect width="360" height="210" fill="url(#fsky)"/>
+        <path fill="var(--far)" d="M0 150 52 104 98 136 160 86 214 130 262 92 360 146V210H0z"/>
+        <path fill="var(--mid)" d="M0 176C90 160 170 184 260 170S340 166 360 172V210H0z"/>
+        <rect y="186" width="360" height="24" fill="var(--near)"/>
+        <text class="lab" x="62" y="203" text-anchor="middle">Your phone</text><text class="lab" x="300" y="203" text-anchor="middle">Our server</text>
+        <path class="a" style="animation-name:fWire;transform-box:view-box" d="M108 112Q186 40 264 128" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+        <path d="M268 136h64v50h-64z" fill="var(--wood)"/><path d="M258 140 300 104 342 140z" fill="var(--hot)"/><rect x="278" y="148" width="14" height="12" rx="1" fill="var(--glow)"/><rect x="302" y="158" width="16" height="28" rx="1" fill="var(--sand)"/>
+        <circle class="a" style="animation-name:fPing" cx="300" cy="124" r="12" fill="none" stroke="var(--hot)" stroke-width="3"/>
+        <path d="M42 150 34 185M42 150 52 185" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M42 118V152" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+        <rect x="22" y="112" width="16" height="30" rx="6" fill="var(--hot)"/><circle cx="42" cy="104" r="8" fill="#d99a6c"/><path d="M30 98h24" stroke="var(--hot)" stroke-width="3" stroke-linecap="round"/><path d="M35 98q0-11 7-11t7 11z" fill="var(--hot)"/>
+        <path d="M42 123 62 125" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+        <rect x="62" y="84" width="44" height="76" rx="8" fill="var(--ink)"/><rect x="66" y="92" width="36" height="60" rx="3" fill="var(--bg)"/>
+        <g class="a" style="animation-name:fPhoto;--dx:-40px;--dy:-70px"><g transform="rotate(-8 78 103)"><rect x="68" y="96" width="20" height="14" rx="2" fill="var(--sky)" stroke="var(--ink)" stroke-width="1.200"/><path d="M69 109l6-7 4 4 3-3 5 6z" fill="var(--mid)"/><circle cx="83" cy="100" r="2" fill="var(--glow)"/></g></g><g class="a" style="animation-name:fPhoto;--dx:-20px;--dy:-90px"><g transform="rotate(7 90 105)"><rect x="80" y="98" width="20" height="14" rx="2" fill="var(--sky)" stroke="var(--ink)" stroke-width="1.200"/><path d="M81 111l6-7 4 4 3-3 5 6z" fill="var(--mid)"/><circle cx="95" cy="102" r="2" fill="var(--glow)"/></g></g><g class="a" style="animation-name:fPhoto;--dx:-60px;--dy:-50px"><g transform="rotate(-3 83 115)"><rect x="73" y="108" width="20" height="14" rx="2" fill="var(--sky)" stroke="var(--ink)" stroke-width="1.200"/><path d="M74 121l6-7 4 4 3-3 5 6z" fill="var(--mid)"/><circle cx="88" cy="112" r="2" fill="var(--glow)"/></g></g>
+        <g class="a" style="animation-name:fMaps"><path d="M68 132l5-4 5 2 1 6-4 5-6-2z" fill="var(--far)" stroke="var(--near)"/><path d="M80 128l7 1 3 5-2 7-7 1-3-6z" fill="var(--far)" stroke="var(--near)"/><path d="M92 134l5-3 3 5-1 6-6 1z" fill="var(--far)" stroke="var(--near)"/></g>
+        <g class="a" style="animation-name:fPin"><path d="M85 137c-4-5-5-7-5-9a5 5 0 0 1 10 0c0 2-1 4-5 9z" fill="var(--hot)"/><circle cx="85" cy="128" r="1.800" fill="var(--bg)"/></g>
+        <g class="a" style="animation-name:fChip;opacity:0"><rect x="116" y="24" width="128" height="22" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-width="1.500"/><text x="180" y="39" text-anchor="middle">Day · 12 May 2024</text></g><g class="a" style="animation-name:fChip;opacity:0"><rect x="116" y="50" width="128" height="22" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-width="1.500"/><text x="180" y="65" text-anchor="middle">Place · 37.3, −113.0</text></g>
+        <text class="a" style="animation-name:fSays;opacity:0" x="186" y="70" text-anchor="middle">Park outlines</text>
+        <g class="a tag" style="animation-name:fTag"><rect x="128" y="50" width="116" height="24" rx="6" fill="var(--hot)"/><text x="186" y="66" text-anchor="middle">Zion · 12 May 2024</text></g>
+      </svg>
+      <div class="flowbar"><button class="blaze a" data-flow="0" style="--i:0;animation-name:fDot" aria-label="Show step 1">1</button><button class="blaze a" data-flow="1" style="--i:1;animation-name:fDot" aria-label="Show step 2">2</button><button class="blaze a" data-flow="2" style="--i:2;animation-name:fDot" aria-label="Show step 3">3</button><button class="blaze a" data-flow="3" style="--i:3;animation-name:fDot" aria-label="Show step 4">4</button><button class="blaze a" data-flow="4" style="--i:4;animation-name:fDot" aria-label="Show step 5">5</button><button class="plain" id="flow-play">Pause</button></div>
+      <ol class="flowcap" aria-hidden="true"><li class="a" style="--i:0;animation-name:fWin"><b>You pick photos</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Choose photos from your park trips, as many as you like. They stay on your phone.</p></li><li class="a" style="--i:1;animation-name:fWin"><b>Your phone reads the day and place</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">From the notes your camera saved with each photo. It never looks at the picture, and ignores the time of day.</p></li><li class="a" style="--i:2;animation-name:fWin"><b>Our server sends park outlines</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>From our server</span><p class="soft">Your phone downloads the outline of every park and checks each place against them. Within 1 km of a park’s edge counts.</p></li><li class="a" style="--i:3;animation-name:fWin"><b>Your phone finds the trips</b> <span class="where"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M7 12.500h2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>On your phone</span><p class="soft">Photos in the same park with no more than two days between them make one trip. You choose which to keep.</p></li><li class="a" style="--i:4;animation-name:fWin"><b>Only the park and the date go up</b> <span class="where up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 13h7.500a3 3 0 0 0 .3-6A4.500 4.500 0 0 0 3.800 8 2.500 2.500 0 0 0 4.500 13z" fill="currentColor"/></svg>Sent to your account</span><p class="soft">Like “Zion, 12 May 2024”. The same as logging a visit by hand. The photos stay where they are.</p></li></ol>
+    </figure>
+    <div class="pickbox"><input type="file" id="photo-files" accept="image/*,.heic,.heif" multiple><label for="photo-files" class="main pickfile">Choose photos</label>
+      <p class="note" id="photo-note" role="status"></p><p class="note" id="photo-found" role="status"></p>
+      <p class="err" id="photo-error" role="alert"></p><ul class="trips" id="photo-trips"></ul><button class="main" id="photo-add" hidden></button></div>
     <h3 class="sub">What stays and what’s saved</h3>
     <div class="split">
-      <div class="on"><h4>Stays on your phone</h4><ul><li>The photos</li><li>Where each one was taken</li><li>The time of day</li><li>Photos taken outside parks</li><li>Trips you untick</li></ul></div>
+      <div class="on"><h4>Stays on your phone</h4><ul><li>The photos, which it never looks at</li><li>Where each one was taken</li><li>The time of day</li><li>Photos taken outside parks</li><li>Trips you untick</li></ul></div>
       <p class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Park and date only</p>
       <div class="up"><h4>Saved to your account</h4><ul><li>The park</li><li>The trip’s first day</li></ul><p>You can remove any visit on the park’s page.</p></div>
     </div>
@@ -534,7 +555,7 @@ const showView=()=>{const fr=friendOn,ph=photosOn,p=parkNow||fr||ph,f=view!=='qu
 function setView(v){view=v;if(parkNow||friendOn||photosOn){backTo=0;location.hash=''}else showView();drawList();if(v==='find')$('search').focus({preventScroll:true})}
 function route(){const h=location.hash,sh=h.match(/^#(passport(?:\/sample)?|share\/[\w-]{16})$/)?.[1],p=PARKS.find(p=>'#'+p.id===h)||null,was=parkNow,wasFriend=friendOn,wasPhotos=photosOn;
   if(p&&!was){backTo=scrollY;const l=friendOn?friend.seen||[]:view==='quiz'?nearList:shownList;order=l.includes(p)?l:PARKS}
-  photosOn=h==='#photos';if(photosOn&&!wasPhotos)openPhotos();friendOn=!!sh;if(sh&&(sh!==friend?.key||sh==='passport'))loadFriend(sh);
+  photosOn=h==='#photos';if(photosOn&&!wasPhotos){openPhotos();flowAt()}friendOn=!!sh;if(sh&&(sh!==friend?.key||sh==='passport'))loadFriend(sh);
   if(p&&!order.includes(p))order=PARKS;parkNow=p;if(p){drawPark(p);drawStep()}showView();scrollTo(0,p||(sh&&!wasFriend)||(photosOn&&!wasPhotos)?0:was?backTo:scrollY);if(p&&inside)$('park-name').focus({preventScroll:true});
   if(p&&slide&&!matchMedia('(prefers-reduced-motion:reduce)').matches)[$('park-sign'),$('park-body')].forEach(el=>el.animate({translate:[`${slide*48}px 0`,'0 0'],opacity:[0,1]},{duration:240,easing:'ease-out'}));slide=0}
 // Previous and next park, in the order of the list the person came from
@@ -668,10 +689,11 @@ let kit=null,trips=[];
 const loadKit=()=>kit??=Promise.all([import('/photos.js'),fetch('/bounds.json').then(r=>{if(!r.ok)throw Error(r.statusText);return r.json()})]).catch(e=>{kit=null;throw e});
 const span=t=>{const d=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).formatRange(d(t.from),d(t.to))};
 // Light the blazes: the ones before n are done, n is where the person is now
-const stepTo=n=>$('steps').querySelectorAll(':scope>li').forEach((l,i)=>{l.className=i<n-1?'done':i===n-1?'now':''});
-function openPhotos(){$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;trips=[];stepTo(1);loadKit().catch(()=>{})}
+// The scene runs on one 20 s clock, 4 s a step. Showing a step restarts it there, paused
+function flowAt(i){const f=$('flow');f.classList.remove('run');void f.offsetWidth;f.style.setProperty('--at',i==null?'0s':`-${i*4+3}s`);f.classList.add('run');f.classList.toggle('paused',i!=null);$('flow-play').textContent=i==null?'Pause':'Play'}
+function openPhotos(){$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML='';$('photo-add').hidden=true;trips=[];loadKit().catch(()=>{})}
 async function readPhotos(files){const n=files.length;if(!n)return;
-  openPhotos();stepTo(2);$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
+  openPhotos();$('photo-note').textContent=`Reading ${plural(n,'photo')}…`;
   try{const [m,bounds]=await loadKit(),f=await m.readAll(files,bounds,d=>{if(d%10===0)$('photo-note').textContent=`Read ${d} of ${n}…`});
     trips=m.plan(f.trips,visits).filter(t=>PARKS.some(p=>p.id===t.park));
     if(f.noPlace===n){$('photo-note').textContent='None of these photos had a location. Some phones remove it when a website asks for photos. Try picking them from Files, or from a computer.';return}
@@ -680,13 +702,13 @@ async function readPhotos(files){const n=files.length;if(!n)return;
     $('photo-found').textContent=(trips.length?`Found ${plural(trips.length,'trip')}.`:'None of these photos were taken in a national park.')+(f.outside?` ${f.outside} taken outside parks.`:'');
     $('photo-trips').innerHTML=trips.map((t,i)=>{const p=PARKS.find(p=>p.id===t.park),done=t.state==='logged';
       return `<li><label><input type="checkbox" data-trip="${i}" ${done?'disabled':'checked'}>${sign(p)}<span><b>${p.name}</b><small>${span(t)} · ${plural(t.photos,'photo')}</small><small>${done?'Already in your passport':t.old?`Replaces “${nice(t.old)}”`:'New visit'}</small></span></label></li>`}).join('');
-    stepTo(trips.length?4:3);countPhotos();$('steps').children[2].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-  catch{$('photo-note').textContent='';stepTo(1);$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
+    countPhotos()}
+  catch{$('photo-note').textContent='';$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
 function countPhotos(){const k=$('photo-trips').querySelectorAll('input:checked').length;$('photo-add').hidden=!trips.length;$('photo-add').disabled=!k;$('photo-add').textContent=k?`Add ${plural(k,'visit')}`:'Pick a trip to add'}
 async function addTrips(){const [m]=await loadKit(),pick=[...$('photo-trips').querySelectorAll('input:checked')].map(c=>trips[+c.dataset.trip]);
   // Plan again against the visits as they are now: signing in may have loaded more
   const save=()=>{holding=true;for(const t of m.plan(pick,visits)){if(t.state==='logged')continue;const p=PARKS.find(p=>p.id===t.park);if(t.old)setVisit(p,t.old,false);addVisit(p,t.from)}holding=false;change();location.hash='passport'};
-  stepTo(5);if(me)save();else askAccount(save)}
+  if(me)save();else askAccount(save)}
 
 function askAccount(then=null){waiting=then;$('account-error').textContent='';$('account-name').textContent=then?'Create an account to log visits':'Create an account';if(PREVIEW)$('account-note').textContent='Preview only: type any name. The live site uses Face ID, a fingerprint or your device PIN instead of a password.';$('account').showModal()}
 // The account button carries the backpack: its count sits on the hiker's pack
@@ -713,6 +735,7 @@ document.addEventListener('click',e=>{
   else if(d.month){month=d.month;drawList()}
   else if(d.book){bookStyle=d.book;ls.set('book',bookStyle);drawFriend()}
   else if(d.spread){const k=d.spread,on=!spread.has(k);on?spread.add(k):spread.delete(k);drawFriend();document.querySelector(on?`[data-y="${k}"]`:`[data-spread="${k}"]`)?.focus()}
+  else if(d.flow)flowAt(+d.flow);
   else if('close' in d)b.closest('dialog').close();
 });
 $('search').oninput=drawList;$('state-pick').onchange=e=>{place=e.target.value;drawList()};$('open-pack').firstChild.innerHTML=BAG;
@@ -735,6 +758,7 @@ addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=
 addEventListener('keydown',e=>{if(parkNow&&/^Arrow(Left|Right)$/.test(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!busyNow(e))step(e.key==='ArrowRight'?1:-1)});addEventListener('hashchange',route);history.scrollRestoration='manual';
 $('open-pack').onclick=()=>{$('prefs').close();drawPack();$('pack').showModal()};
 $('book-photos').onclick=$('dock-photos').onclick=()=>{location.hash='photos'};$('photo-files').onchange=e=>{readPhotos([...e.target.files]);e.target.value=''};$('photo-trips').onchange=countPhotos;$('photo-add').onclick=addTrips;
+$('flow-play').onclick=()=>{const p=$('flow').classList.toggle('paused');$('flow-play').textContent=p?'Play':'Pause'};
 $('pick').onclick=()=>{const l=PARKS.filter(p=>todo.has(p.id));openPark(l[Math.random()*l.length|0])};
 $('account-button').onclick=async()=>{if(!me){$('prefs').close();return askAccount()}try{await signOut()}catch(e){$('who-error').textContent=e.message}};
 const attempt=async(...a)=>{const bs=$('account').querySelectorAll('button');$('account-error').textContent='';bs.forEach(b=>b.disabled=true);try{await signIn(...a)}catch(e){$('account-error').textContent=e.message}bs.forEach(b=>b.disabled=false)};
