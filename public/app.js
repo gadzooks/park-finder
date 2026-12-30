@@ -450,7 +450,9 @@ const loadKit=()=>kit??=Promise.all([import('./photos.js'),fetch('/bounds.json')
 const span=t=>{const d=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).formatRange(d(t.from),d(t.to))};
 // Light the blazes: the ones before n are done, n is where the person is now
 // The scene runs on one 20 s clock, 4 s a step. Showing a step restarts it there, paused
-function flowAt(i){const f=$('flow');f.classList.remove('run');void f.offsetWidth;f.style.setProperty('--at',i==null?'0s':`-${i*4+3}s`);f.classList.add('run');f.classList.toggle('paused',i!=null);$('flow-play').textContent=i==null?'Pause':'Play'}
+// Start the scene over (i null) or freeze it 3 s into step i. The animation names are inline, so the
+// animations never restart by themselves: rewind each one, and the delays (from --at) do the rest.
+function flowAt(i){const f=$('flow');f.style.setProperty('--at',i==null?'0s':`-${i*4+3}s`);f.classList.toggle('paused',i!=null);for(const a of f.getAnimations({subtree:true}))a.currentTime=0;$('flow-play').textContent=i==null?'Pause':'Play'}
 function openPhotos(){reads++;$('photo-note').textContent=$('photo-found').textContent=$('photo-error').textContent='';$('photo-trips').innerHTML=$('photo-hikes').innerHTML='';$('photo-add').hidden=$('photo-routes-box').hidden=$('photo-hikes-box').hidden=true;trips=[];hikes=[];routes=[];loadKit().catch(()=>{})}
 const hikeName=(h,r)=>r?.name||'Hike, '+span(h);
 // A trip already logged can still add its route, once

@@ -79,6 +79,17 @@ test('photos from a park become a visit', async ({ page }) => {
   await fits(page);
 });
 
+test('a step number freezes the photos scene on that step', async ({ page }) => {
+  await page.goto('/#photos');
+  await page.waitForTimeout(1500); // the scene has been running a while
+  await page.locator('[data-flow="2"]').click();
+  await expect(page.locator('#flow-play')).toHaveText('Play');
+  const shown = () => page.$$eval('.flowcap li', l => l.map(e => getComputedStyle(e).opacity));
+  await expect.poll(shown).toEqual(['0', '0', '1', '0', '0']);
+  await page.waitForTimeout(1500);
+  expect(await shown()).toEqual(['0', '0', '1', '0', '0']);
+});
+
 test('every theme and passport look fits the screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/#passport/sample');
