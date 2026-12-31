@@ -409,9 +409,9 @@ const loadLine=()=>lineKit??=import('./line.js').catch(e=>{lineKit=null;throw e}
 // Leaflet and the map pictures load only when someone opens a route
 const loadMap=()=>mapKit??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='/vendor/leaflet.css';j.src='/vendor/leaflet.js';
   j.onload=()=>ok(window.L);j.onerror=()=>{mapKit=null;c.remove();j.remove();no(Error('Map didn’t load'))};document.head.append(c,j)});
-/** Snaps a trip's route to paths through our server. Without one it keeps straight lines, to try again later. */
+/** Snaps a trip's route to paths, and finds its trailheads, through our server. Without one it keeps straight lines, to try again later. */
 async function matchRoute(pts){const L=await loadLine();
-  if(pts.length<=3)return{legs:[],name:null,matched:true};
+  if(pts.length<=3)return{legs:[],name:null,matched:true,ends:[]};
   if(!PREVIEW&&navigator.onLine)try{return{...await call('POST','/match',{pts}),matched:true}}catch{}
   return{legs:L.straight(pts),name:null,matched:false}}
 const clockOf=at=>new Date(2000,0,1,(at%1440)/60|0,at%60).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
@@ -430,7 +430,7 @@ async function openRoute(k,title,r=k&&trailData[k]){
   routeKey=k;map?.remove();map=null;$('route-name').textContent=title;$('route-sum').textContent='';$('route-note').textContent='Loading the map…';$('route-gpx').hidden=true;$('route-drop').hidden=!k;$('route').showModal();
   try{
     r=await r;if(!r){r=await call('GET','/me/trails/'+k);trailData[k]=r;keep()}
-    if(!r.matched&&k&&me){const m=await matchRoute(r.pts);if(m.matched){r={...r,...m};setTrail(k,r)}}
+    if(!(r.matched&&r.ends)&&k&&me){const m=await matchRoute(r.pts);if(m.matched){r={...r,...m};setTrail(k,r)}}
     const [L,Lf]=await Promise.all([loadLine(),loadMap()]);if(routeKey!==k||!$('route').open)return;
     const ps=L.points(r.pts),ls=L.lines(r),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
     map=Lf.map('route-map',{zoomAnimation:!still,fadeAnimation:!still,markerZoomAnimation:!still,tap:false});map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
@@ -439,7 +439,7 @@ async function openRoute(k,title,r=k&&trailData[k]){
     ps.forEach((p,i)=>Lf.circleMarker([p.lat,p.lon],{radius:i===0||i===ps.length-1?8:5,className:'route-dot'+(i===0?' start':i===ps.length-1?' end':''),interactive:false}).addTo(map));
     map.fitBounds([...ps,...ls.flatMap(l=>l.path)].map(p=>[p.lat,p.lon]),{padding:[28,28],maxZoom:16,animate:false});
     $('route-sum').textContent=routeSum(L,r);
-    $('route-note').textContent=!r.matched?'Not matched to paths yet. It will be next time you open it online.':r.legs.includes(null)?'Dashed lines go straight from photo to photo, where no path was found or you drove.':'';
+    $('route-note').textContent=!r.matched?'Not matched to paths yet. It will be next time you open it online.':[r.ends?.some(Boolean)&&'The line to and from the trailhead is a guess.',r.legs.includes(null)&&'Dashed lines go straight from photo to photo, where no path was found or you drove.'].filter(Boolean).join(' ');
     URL.revokeObjectURL(routeUrl);routeUrl=URL.createObjectURL(new Blob([L.gpx(r,title)],{type:'application/gpx+xml'}));
     Object.assign($('route-gpx'),{href:routeUrl,download:fold(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.gpx',hidden:false});
   }catch{$('route-note').textContent='The route didn’t load. Check your connection and try again.'}}
@@ -476,7 +476,7 @@ async function readPhotos(files){const n=files.length;if(!n)return;
     routes=[...trips,...hikes].map((t,i)=>{if(!t.pts.length)return null;const r={v:1,day:t.from,pts:t.pts,legs:L.straight(t.pts),name:null,matched:false},b=one(`[data-trip-route="${i}"] .sketch`);if(b)b.outerHTML=sketch(L,r);return r})}
   catch{$('photo-note').textContent='';$('photo-error').textContent='The photo reader didn’t load. Check your connection and try again.'}}
 /** Snaps a route in the list to paths, once, and redraws its row. */
-async function snapRow(i){const r=routes[i];if(!r||r.matched)return r;const m=await matchRoute(r.pts);if(!m.matched)return r;
+async function snapRow(i){const r=routes[i];if(!r||r.matched&&r.ends)return r;const m=await matchRoute(r.pts);if(!m.matched)return r;
   const L=await loadLine(),done=routes[i]={...r,...m},b=one(`[data-trip-route="${i}"] .sketch`);if(b)b.outerHTML=sketch(L,done);
   if(i>=trips.length&&done.name){const h=one(`[data-hike-name="${i-trips.length}"]`);if(h)h.textContent=done.name}return done}
 const picked=box=>[...$(box).querySelectorAll('input:checked')].map(c=>+(c.dataset.trip??c.dataset.hike));

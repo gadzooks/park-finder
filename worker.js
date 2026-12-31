@@ -12,7 +12,7 @@
 //   challenges/<challenge>               { kind, uid, name, expires }, used once
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL as b64 } from "@simplewebauthn/server/helpers";
-import { snap, valid, MAX_BYTES, MAX_PTS } from "./public/line.js";
+import { snap, valid, MAX_BYTES, MAX_PTS, HEAD_KM } from "./public/line.js";
 
 const ITEM = /^\/api\/me\/(visits\/[a-z-]{3,40}\/(?:\d{4}-\d\d-\d\d|\d{4}|\d{3}0s|unsure)(?:~\d{1,2})?|todo\/[a-z-]{3,40})$/;
 const THEME = /^\/api\/me\/theme\/([a-z]{3,12})$/;
@@ -30,7 +30,7 @@ const live = d => d && d.expires > Date.now() ? d : null;
 
 export default {
   /** @param {Request} req @param {Env} env */
-  async fetch(req, { BUCKET, LIMIT, MATCH_URL }) {
+  async fetch(req, { BUCKET, LIMIT, MATCH_URL, HEADS_URL }) {
     const url = new URL(req.url), path = url.pathname, on = `${req.method} ${path}`;
     const read = async key => (await BUCKET.get(key))?.json();
     const write = (key, data) => BUCKET.put(key, JSON.stringify(data));
@@ -97,7 +97,8 @@ export default {
       return { visits: under("visits/"), todo: under("todo/"), trails: under("trails/"), theme: await text("theme"), share: await text("share") };
     };
 
-    // ---- Snap a route's legs to paths, through a Valhalla server. Open to anyone, so people can see a route before signing up ----
+    // ---- Snap a route's legs to paths through a Valhalla server, and find its trailheads through an Overpass server.
+    //      Open to anyone, so people can see a route before signing up ----
     if (on === "POST /api/match") {
       if (!(await LIMIT.limit({ key: "match:" + (req.headers.get("cf-connecting-ip") ?? "local") })).success) return json({ error: "Too many routes at once. Wait a minute and try again." }, 429);
       const body = await req.json().catch(() => null);
@@ -113,7 +114,21 @@ export default {
         const { trip } = await r.json();
         return trip.legs.map(l => ({ shape: l.shape, names: l.maneuvers.flatMap(m => (m.street_names ?? []).map(n => [n, m.length])) }));
       };
-      return json(await snap(pts, route));
+      // Trailheads in OpenStreetMap: tagged as one, or a car park named for a trail
+      const heads = async spots => {
+        const near = `(around:${HEAD_KM * 1000},`;
+        const ask = spots.map(p => `node[highway=trailhead]${near}${p.lat},${p.lon});nwr[amenity=parking][name~"trail",i]${near}${p.lat},${p.lon});`).join("");
+        const r = await fetch(HEADS_URL, {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": `park-finder (${url.origin})` },
+          body: new URLSearchParams({ data: `[out:json][timeout:15];(${ask});out center 300;` }),
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!r.ok) throw Error(`Overpass ${r.status}`);
+        const { elements } = await r.json();
+        return elements.map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon })).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+      };
+      return json(await snap(pts, route, heads));
     }
 
     // ---- A shared list: anyone with the link can read it ----

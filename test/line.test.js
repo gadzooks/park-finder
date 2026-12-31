@@ -1,7 +1,7 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { km, encode, decode, points, pack, kinds, straight, fits, lines, miles, gpx, valid, snap, MAX_PTS } from '../public/line.js';
+import { km, encode, decode, points, pack, kinds, walks, straight, fits, lines, miles, gpx, valid, snap, MAX_PTS } from '../public/line.js';
 
 const P = (/** @type {number} */ lat, /** @type {number} */ lon, at = 0) => ({ lat, lon, at });
 
@@ -30,6 +30,8 @@ test('kinds: overnight, driven and walkable legs', () => {
   const pts = pack([P(37.25, -112.95, 480), P(37.26, -112.95, 540), P(37.2602, -112.95, 545), P(37.5, -112.95, 560), P(37.51, -112.95, 1440 + 480)]);
   assert.deepEqual(kinds(pts), ['walk', 'near', null, '']);
   assert.deepEqual(straight(pts), [null, null, null, '']);
+  assert.deepEqual(walks(pts), [[0, 2], [3, 3], [4, 4]], 'the drive and the night split the walks');
+  assert.deepEqual(walks([]), []);
 });
 
 test('fits keeps paths that start and end near the photos', () => {
@@ -57,6 +59,8 @@ test('valid accepts routes and refuses anything else', () => {
   const r = { v: 1, day: '2024-05-12', pts: [372500, -1129500, 480, 372600, -1129500, 540], legs: ['abc'], name: 'Trail', matched: true };
   assert.deepEqual(valid(r), r);
   assert.deepEqual(valid({ ...r, name: 5, matched: 'yes' }), { ...r, name: null, matched: false });
+  assert.deepEqual(valid({ ...r, ends: ['abc', ''] }), { ...r, ends: ['abc', ''] });
+  for (const ends of [['abc'], ['a b', ''], [5, ''], 'abc']) assert.deepEqual(valid({ ...r, ends }), r, 'trailhead paths that don’t fit are dropped');
   for (const bad of [null, 'x', { ...r, v: 2 }, { ...r, day: '2024-5-12' }, { ...r, pts: [1, 2] }, { ...r, pts: [372500, -1129500, 480.5, 0, 0, 0] },
     { ...r, pts: [910000, 0, 0, 0, 0, 0] }, { ...r, legs: [] }, { ...r, legs: ['a b'] }, { ...r, legs: [5] }]) assert.equal(valid(bad), null, JSON.stringify(bad));
 });
@@ -88,5 +92,41 @@ test('snap tries a failed run a leg at a time, and keeps to its budget', async (
   assert.equal(calls, 3);
   assert.equal(typeof out.legs[0], 'string');
   assert.equal(out.legs[1], null);
-  assert.equal((await snap(pts, async () => { throw Error('down') }, 1)).legs.every(l => l === null), true);
+  assert.equal((await snap(pts, async () => { throw Error('down') }, null, 1)).legs.every(l => l === null), true);
+});
+
+// A morning walk out and back from a trailhead 1 km south, a drive, and a stop by the road
+const HEAD = P(37.24, -112.95), FAR = P(37.30, -112.95);
+const OUTING = () => pack([P(37.25, -112.95, 480), P(37.26, -112.95, 540), P(37.252, -112.95, 600), P(37.6, -112.95, 610), P(37.6001, -112.95, 615)]);
+const along = async (/** @type {{lat: number, lon: number}[]} */ stops) => stops.slice(1).map((b, i) => ({ shape: encode([stops[i], b], 6), names: /** @type {[string, number][]} */ ([['Trailhead Path', 1]]) }));
+
+test('snap adds paths from and back to the nearest trailhead', async () => {
+  const pts = OUTING();
+  /** @type {{lat: number, lon: number}[][]} */
+  const looked = [];
+  const out = await snap(pts, along, async spots => { looked.push(spots); return [HEAD, FAR, P(37.6, -112.951)] });
+  assert.equal(looked.length, 1, 'one lookup for the whole route');
+  assert.equal(looked[0].length, 2, 'the stop by the road gets no trailhead');
+  assert.equal(out.ends?.length, 4);
+  const [from, back, stop1, stop2] = (out.ends ?? []).map(e => e && decode(e));
+  assert.ok(from && km(from[0], HEAD) < 0.01 && km(from.at(-1) ?? HEAD, P(37.25, -112.95)) < 0.01, 'from the trailhead to the first photo');
+  assert.ok(back && km(back.at(-1) ?? FAR, HEAD) < 0.01, 'back to the same trailhead, not a nearer other one');
+  assert.equal(stop1, '');
+  assert.equal(stop2, '');
+  const r = { v: /** @type {1} */ (1), day: '2024-05-12', pts, legs: out.legs, name: out.name, matched: true, ends: out.ends ?? [] };
+  assert.deepEqual(lines(r).map(l => [l.walked, l.walk]), [[true, 0], [true, 0], [true, 0], [true, 0], [false, -1]]);
+  assert.ok(miles(r) > km(HEAD, P(37.26, -112.95)) * 2 / 1.609344 - 0.01, 'miles count the way to and from the trailhead');
+  assert.equal(gpx(r, 'x').match(/<trkseg>/g)?.length, 1, 'one segment for the walk, none for the drive');
+  assert.deepEqual(valid(r)?.ends, r.ends);
+});
+
+test('snap leaves out trailheads that are far, already there, or have no path, and says when it couldn’t look', async () => {
+  const pts = OUTING();
+  const ends = async (/** @type {{lat: number, lon: number}[]} */ heads, route = along) => (await snap(pts, route, async () => heads)).ends;
+  assert.deepEqual(await ends([P(37.1, -112.95)]), ['', '', '', ''], 'more than 2.5 km away');
+  assert.equal((await ends([P(37.2502, -112.95)]))?.[0], '', 'the first photo is at the trailhead');
+  assert.deepEqual(await ends([HEAD], async stops => stops.length === 2 && km(stops[0], HEAD) < 0.01 ? [{ shape: encode([P(37.24, -112.8), stops[1]], 6), names: [] }] : along(stops)),
+    ['', (await ends([HEAD]))?.[1], '', ''], 'a path that starts far from the trailhead is dropped');
+  assert.equal((await snap(pts, along, async () => { throw Error('down') })).ends, null);
+  assert.equal((await snap(pts, along)).ends, null);
 });

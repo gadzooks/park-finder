@@ -75,7 +75,10 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   photo to photo on the phone. Its points leave the phone only when it is opened or saved: then
   `/api/match` asks Valhalla (`MATCH_URL`, the free FOSSGIS server for now) for walking paths between
   neighbouring photos, and keeps a path only if it starts and ends within 100 m of the photos and isn't
-  a long way round. Other legs stay straight and dashed; driven legs and nights get none.
+  a long way round. Other legs stay straight and dashed; driven legs and nights get none. Each walk (photos
+  joined on foot, of more than one spot) also gets a path from the nearest trailhead within 2.5 km to its first photo
+  and from its last photo back to that trailhead (or the nearest one to it), found through Overpass (`HEADS_URL`). The map says
+  this part is a guess. A saved route without `ends` is looked up again when its owner opens it.
 - A route opens in a pop-up map: Leaflet, loaded only then, with OpenTopoMap's tiles and their credit.
   The line, dots and dark-theme tiles are styled with CSS variables. It has the summary ("About 0.4 mi
   · Kayenta Trail · 9:00 to 9:27 · 4 spots"), Download GPX and Remove route. Routes show as a Route
