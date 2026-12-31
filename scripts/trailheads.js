@@ -3,10 +3,10 @@
 //   node scripts/trailheads.js
 // A trailhead is a node tagged highway=trailhead, or a car park with "trail" in its name, in the US and
 // its territories. The file is one flat list of [lat, lon, ...] in ten-thousandths of a degree (about
-// 11 m), sorted by latitude so the Worker can find the ones near a spot quickly. Run it again now and
-// then: trails get added to the map. The public Overpass server won't answer Cloudflare, so the Worker
+// 11 m), sorted by latitude so the Worker can find the ones near a spot quickly. GitHub runs it monthly
+// (.github/workflows/trailheads.yml), since trails get added to the map. The public Overpass server won't answer Cloudflare, so the Worker
 // can't ask it itself.
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SERVICE = 'https://overpass-api.de/api/interpreter';
 const QUERY = `[out:json][timeout:300];
@@ -32,6 +32,9 @@ for (const e of elements) {
   seen.set(p.join(), p);
 }
 const pts = [...seen.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-if (pts.length < 5000) throw Error(`Only ${pts.length} trailheads: the query probably failed`);
-writeFileSync(new URL('../data/trailheads.json', import.meta.url), JSON.stringify(pts.flat()) + '\n');
-console.log(`${pts.length} trailheads`);
+// A half answer from Overpass shouldn't replace a good list: the map only grows by a little each month
+const FILE = new URL('../data/trailheads.json', import.meta.url);
+const before = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')).length / 2 : 0;
+if (pts.length < Math.max(5000, before * 0.9)) throw Error(`Only ${pts.length} trailheads, down from ${before}: the query probably failed`);
+writeFileSync(FILE, JSON.stringify(pts.flat()) + '\n');
+console.log(`${pts.length} trailheads, ${before} before`);

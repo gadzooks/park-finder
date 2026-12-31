@@ -1,0 +1,36 @@
+# Once a month, rebuild data/trailheads.json from OpenStreetMap. If it changed, commit it to main and
+# start Deploy, which tests it, puts it on QA, checks QA, then goes to production (with approval if set).
+# A push made with GITHUB_TOKEN doesn't start other workflows, so Deploy is started by hand here.
+# Holds no Cloudflare token: it only talks to Overpass and GitHub.
+name: Trailheads
+on:
+  schedule:
+    - cron: "17 6 3 * *" # 06:17 UTC on the 3rd, away from the top of the hour when Overpass is busiest
+  workflow_dispatch:
+permissions:
+  contents: write # push the new file
+  actions: write # start Deploy
+concurrency:
+  group: trailheads
+
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - run: npm run trailheads
+      - id: diff
+        run: git diff --quiet data/trailheads.json || echo "changed=1" >> "$GITHUB_OUTPUT"
+      - if: steps.diff.outputs.changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild trailheads from OpenStreetMap" data/trailheads.json
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
