@@ -6,6 +6,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 ## Files
 
 - `public/index.html`: markup and CSS
+- `public/about.html`: the landing page at `/about`, a plain page with no script but the theme. Its signs and stamps
+  are copies of what `sign()` and `stamp()` draw, and its theme colours are copied from `index.html`: keep them in step
 - `public/app.js`: all page code, with the quiz (`TREE`) and park list (`PARKS`). A module, type checked
   with looser settings (`tsconfig.page.json`); `types/page.d.ts` describes the globals `guide.js` leaves
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
@@ -24,6 +26,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `worker.js`: passkey accounts, the R2 API, and `/api/match`, which snaps routes to paths through Valhalla
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
+- `.github/workflows/trailheads.yml`: monthly, rebuilds `data/trailheads.json`, commits it to `main` if it changed and
+  starts Deploy (a push made by a workflow doesn't start one itself)
 
 ## Principles
 
@@ -89,6 +93,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - A share link (`#share/<code>`) shows the same passport, read-only, plus their backpack.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.
+- The landing page (`/about`, linked from the footer) shows the main features in the same colours, font and
+  drawings, laid out more like a product page. It opens in the theme chosen in the app; its theme buttons only preview.
+  When a main feature changes, change its section there too.
 - Type is the "National Park" Google font. Motion is small and off under `prefers-reduced-motion`.
 
 ## Behaviour to keep

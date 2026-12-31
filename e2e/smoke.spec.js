@@ -105,3 +105,16 @@ test('every theme and passport look fits the screen', async ({ page }) => {
     await fits(page);
   }
 });
+
+test('the about page fits the screen in every theme and leads into the app', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/about.html');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Find your next national park');
+  for (const look of ['Trailhead', 'Night sky', 'Desert dusk', 'Glacier']) {
+    await page.getByRole('button', { name: look }).click();
+    await expect(page.getByRole('button', { name: look })).toHaveAttribute('aria-pressed', 'true');
+    await fits(page);
+  }
+  await page.getByRole('link', { name: 'Start the quiz' }).first().click();
+  await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
+});

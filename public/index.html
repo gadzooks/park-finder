@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
 .yr>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yr button{border:0;background:none;padding:0;font-size:13px;color:var(--soft);text-align:center;transition:translate .15s}.yr button:hover{translate:0 -4px}
 .yr .many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:6px 2px 10px}.many button{flex:0 0 38%;scroll-snap-align:start;rotate:var(--r)}.yr .soft{font-size:14px}
 @media(min-width:520px){.many button{flex-basis:30%}}
-footer{color:var(--soft);font-size:14px;margin-top:44px}
+footer{color:var(--soft);font-size:14px;margin-top:44px}footer a{color:inherit;display:inline-block;padding-block:12px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 140px}
 /* The dock: a wooden plank floating at the bottom with the three main jobs */
 .dock{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--wood);box-shadow:0 -4px 16px #0004}
@@ -244,7 +244,7 @@ footer{color:var(--soft);font-size:14px;margin-top:44px}
     <p class="soft">To follow the paths you walked, a route goes through our server to a free trail-matching service built on OpenStreetMap, when you open it or save it. Our server finds the nearest trailhead from its own list. A route’s map comes from OpenTopoMap, which sees the area on screen. Routes aren’t on your share link.</p>
   </section>
   <article id="park" hidden><div id="park-body"></div></article>
-  <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service.</footer>
+  <footer>Questions adapted from the flowchart shared in r/nationalparks, version 1.0. Signs drawn for this page. Not affiliated with the National Park Service. <a href="/about">About this site</a></footer>
 </main>
 <nav class="dock" aria-label="Main">
   <button id="dock-find"><i><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="14.500" y="3" width="3" height="26" rx="1.500" fill="var(--ink)"/><path d="M6 6h16l4 3.500-4 3.500H6z" fill="var(--hot)"/><path d="M26 16H10l-4 3.500 4 3.500h16z" fill="var(--ink)"/></svg></i><span>Find</span></button>
