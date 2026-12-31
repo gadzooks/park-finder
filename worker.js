@@ -115,7 +115,8 @@ export default {
         return trip.legs.map(l => ({ shape: l.shape, names: l.maneuvers.flatMap(m => (m.street_names ?? []).map(n => [n, m.length])) }));
       };
       // Trailheads in OpenStreetMap: tagged as one, or a car park named for a trail
-      const heads = async spots => {
+      const heads = spots => findHeads(spots).catch(e => { console.error("Trailheads:", e.message); throw e; });
+      const findHeads = async spots => {
         const near = `(around:${HEAD_KM * 1000},`;
         const ask = spots.map(p => `node[highway=trailhead]${near}${p.lat},${p.lon});nwr[amenity=parking][name~"trail",i]${near}${p.lat},${p.lon});`).join("");
         const r = await fetch(HEADS_URL, {
@@ -124,7 +125,7 @@ export default {
           body: new URLSearchParams({ data: `[out:json][timeout:15];(${ask});out center 300;` }),
           signal: AbortSignal.timeout(20000),
         });
-        if (!r.ok) throw Error(`Overpass ${r.status}`);
+        if (!r.ok) throw Error(`Overpass ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const { elements } = await r.json();
         return elements.map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon })).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
       };
