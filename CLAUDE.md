@@ -93,7 +93,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - A share link (`#share/<code>`) shows the same passport, read-only, plus their backpack.
 - Themes are `[data-look]` colour blocks. Use the CSS variables for everything except the park
   drawings. Check new screens in all four themes.
-- The landing page (`/about`, linked from the footer) shows the main features in the same colours, font and
+- The landing page (`/about`, linked from the footer) is what someone not signed in sees first: `/` with no hash sends
+  them there, once per tab (it marks the tab in `sessionStorage`, so its links go into the app). Links to a park, a
+  passport or a share link go straight in. It shows the main features in the same colours, font and
   drawings, laid out more like a product page. It opens in the theme chosen in the app; its theme buttons only preview.
   When a main feature changes, change its section there too.
 - Type is the "National Park" Google font. Motion is small and off under `prefers-reduced-motion`.
@@ -135,7 +137,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `npm test` runs the unit tests, `npm run e2e` the browser smoke tests, and `npm run typecheck` checks
   the files that start with `// @ts-check` (`worker.js` and `app.js` each have their own tsconfig). CI runs
   all three before deploying QA.
-- The smoke tests cover sign-up, sign-in, a rough date, packing, photos, the passport looks, themes and
+- The smoke tests cover sign-up, sign-in, a rough date, packing, photos, the passport looks, themes, the landing page and
   sideways scroll at 360px. Add to them when a change adds a screen or a flow. Passkeys only work on the
   real site, so check a real sign-in by hand after changing accounts.
 

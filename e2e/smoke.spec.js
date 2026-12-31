@@ -118,3 +118,21 @@ test('the about page fits the screen in every theme and leads into the app', asy
   await page.getByRole('link', { name: 'Start the quiz' }).first().click();
   await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
 });
+
+test('a first visit signed out starts on the about page, once per tab', async ({ page }) => {
+  await page.goto('/#zion'); // a link to a park goes straight in
+  await expect(page.locator('#park-name')).toHaveText('Zion');
+  await page.evaluate(() => sessionStorage.removeItem('parks.about'));
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/about$/);
+  await page.getByRole('link', { name: 'Start the quiz' }).first().click();
+  await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
+  await page.reload();
+  await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
+});
+
+test('signed in, the address opens the app', async ({ page }) => {
+  await page.addInitScript(() => { sessionStorage.removeItem('parks.about'); localStorage.setItem('parks.me', JSON.stringify({ id: 'u1', name: 'Robin' })) });
+  await page.goto('/');
+  await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
+});

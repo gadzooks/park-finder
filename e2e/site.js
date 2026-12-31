@@ -16,7 +16,8 @@ export const test = base.extend({
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.host !== 'park.test') return route.abort();
-      const path = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+      let path = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+      if (!extname(path)) path += '.html'; // like Cloudflare: /about serves about.html
       try {
         let body = await readFile(join(ROOT, path));
         if (path === 'index.html') body = Buffer.from(body.toString().replace('<html lang="en">', '<html lang="en" data-preview>'));
@@ -24,6 +25,12 @@ export const test = base.extend({
       } catch {
         await route.fulfill({ status: 404, body: 'Not found' });
       }
+    });
+    // The tests start in the app. Signed out, the first visit to / goes to the landing page instead (see the test for it)
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e')) return; // only on the tab's first page, so a test can unmark it
+      sessionStorage.setItem('e2e', '1');
+      sessionStorage.setItem('parks.about', '1');
     });
     await use(page);
     expect(errors, 'errors on the page').toEqual([]);

@@ -10,8 +10,9 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;800&display=swap">
-<script>/* The theme chosen in the app (saved by app.js as parks.look), or night in dark mode */
-try{document.documentElement.dataset.look=JSON.parse(localStorage.getItem('parks.look')||'null')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'trail')}catch{}</script>
+<script>/* The theme chosen in the app (saved by app.js as parks.look), or night in dark mode. Marks the tab, so its
+   links into the app go to the app, not back here (see index.html) */
+try{sessionStorage.setItem('parks.about','1');document.documentElement.dataset.look=JSON.parse(localStorage.getItem('parks.look')||'null')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'trail')}catch{}</script>
 <style>
 /* Theme colours: keep in step with index.html */
 :root,[data-look=trail]{color-scheme:light;--sky:#8fcbd6;--glow:#fbe3b0;--far:#7fa79a;--mid:#4c7a55;--near:#24452f;--bg:#fffdf7;--ink:#2b2118;--soft:#6a5b4c;--line:#dccfb8;--card:#f4ead6;--wood:#5a3822;--sand:#f7e3c0;--hot:#b8450f;--on:#fff}

@@ -5,6 +5,9 @@
 <title>National park finder</title>
 <meta name="claude:search" content="An interactive flowchart quiz for choosing a US national park. Answer questions to narrow 64 parks to one, search parks by name, state or scenery, pack a backpack of places to go, log visits by date, year or decade or from the dates and places in your photos, and open a page for each park with best seasons, what makes it special, and official and blog links. Illustrated park signs over a layered landscape, with four selectable colour themes. Also a park passport, visit tracker, bucket list or checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* Anyone not signed in who opens the bare address sees the landing page first, once per tab (about.html marks the
+   tab). Links to a park, a passport or a share link go straight in. */
+try{if(location.pathname==='/'&&!location.hash&&!JSON.parse(localStorage.getItem('parks.me')||'null')&&!sessionStorage.getItem('parks.about'))location.replace('/about')}catch{}</script>
 <link rel="icon" id="icon">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
