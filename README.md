@@ -10,7 +10,7 @@ Answer questions, land on a national park, pack the ones you want to see and log
 - `wrangler.jsonc`: Cloudflare settings
 - `public/photos.js`, `public/bounds.json`: adding visits from photos, with each park's outline
 - `public/line.js`: routes from photos, snapped to paths by a Valhalla server (`MATCH_URL` in `wrangler.jsonc`), with
-  trailheads from an Overpass server (`HEADS_URL`)
+  trailheads from `data/trailheads.json`
 - `test/`: tests for the photo import
 - `e2e/`: browser smoke tests for the page
 
@@ -79,8 +79,9 @@ set as `MATCH_URL` in `wrangler.jsonc` (in both places). It starts as the free p
 FOSSGIS, which asks for fair use and promises nothing. To run your own, use Valhalla's Docker image
 with a US OpenStreetMap extract (about 8–16 GB of memory), rebuild it monthly, and change `MATCH_URL`.
 Only `/route` with `costing: pedestrian` is used. Trailheads (nodes tagged `highway=trailhead`, and car
-parks named for a trail) come from the public [Overpass](https://overpass-api.de) server, set as `HEADS_URL`,
-with one query a route. Maps use OpenTopoMap's tiles.
+parks named for a trail) are in `data/trailheads.json`, which `npm run trailheads` builds from the public
+[Overpass](https://overpass-api.de) server. That server refuses Cloudflare, so the Worker can't ask it
+directly. Run it again a few times a year. Maps use OpenTopoMap's tiles.
 
 ## Accounts
 

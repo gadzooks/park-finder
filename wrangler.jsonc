@@ -11,9 +11,8 @@
   // Sign-in and sign-up: 20 requests a minute from one address
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "6401", "simple": { "limit": 20, "period": 60 } }],
   // Snaps routes from photos to paths: a Valhalla server. For now the free public one run by FOSSGIS
-  // (fair use, no guarantee). Trailheads come from an Overpass server, the main public one (fair use too).
-  // To run our own, change these here and under env.qa.
-  "vars": { "MATCH_URL": "https://valhalla1.openstreetmap.de", "HEADS_URL": "https://overpass-api.de/api/interpreter" },
+  // (fair use, no guarantee). To run our own, change this here and under env.qa.
+  "vars": { "MATCH_URL": "https://valhalla1.openstreetmap.de" },
 
   // QA is a separate Worker with its own storage and accounts. Bindings are not inherited, so repeat them here.
   "env": {
@@ -24,7 +23,7 @@
       "routes": [{ "pattern": "qa-nps.weekendwanderings.com", "custom_domain": true }],
       "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "park-finder-qa" }],
       "ratelimits": [{ "name": "LIMIT", "namespace_id": "6402", "simple": { "limit": 20, "period": 60 } }],
-      "vars": { "MATCH_URL": "https://valhalla1.openstreetmap.de", "HEADS_URL": "https://overpass-api.de/api/interpreter" }
+      "vars": { "MATCH_URL": "https://valhalla1.openstreetmap.de" }
     }
   }
 }

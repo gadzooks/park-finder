@@ -13,6 +13,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   hikes). An ES module the page imports only when someone opens "Add from photos"
 - `public/line.js`: routes from photos (pack the points, snap legs to paths, miles, GPX, checks). No
   imports, so the page, `photos.js` and `worker.js` all share it
+- `data/trailheads.json`: US trailheads from OpenStreetMap, built by `npm run trailheads`, imported by `worker.js`
 - `public/bounds.json`: each park's outline, built by `npm run bounds` (`scripts/bounds.js`) from the
   Park Service's public boundary data
 - `public/vendor/`: copies of exifr's lite build and Leaflet 1.9 (`leaflet.js`, `leaflet.css`), made by
@@ -77,7 +78,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   neighbouring photos, and keeps a path only if it starts and ends within 100 m of the photos and isn't
   a long way round. Other legs stay straight and dashed; driven legs and nights get none. Each walk (photos
   joined on foot, of more than one spot) also gets a path from the nearest trailhead within 2.5 km to its first photo
-  and from its last photo back to that trailhead (or the nearest one to it), found through Overpass (`HEADS_URL`). The map says
+  and from its last photo back to that trailhead (or the nearest one to it), from `data/trailheads.json` (`npm run trailheads`, OpenStreetMap through Overpass, which won't
+  answer Cloudflare, so the Worker can't ask it). The map says
   this part is a guess. A saved route without `ends` is looked up again when its owner opens it.
 - A route opens in a pop-up map: Leaflet, loaded only then, with OpenTopoMap's tiles and their credit.
   The line, dots and dark-theme tiles are styled with CSS variables. It has the summary ("About 0.4 mi

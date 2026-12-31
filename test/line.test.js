@@ -1,7 +1,8 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { km, encode, decode, points, pack, kinds, walks, straight, fits, lines, miles, gpx, valid, snap, MAX_PTS } from '../public/line.js';
+import { readFileSync } from 'node:fs';
+import { km, encode, decode, points, pack, kinds, walks, straight, fits, lines, miles, gpx, valid, snap, headsNear, MAX_PTS } from '../public/line.js';
 
 const P = (/** @type {number} */ lat, /** @type {number} */ lon, at = 0) => ({ lat, lon, at });
 
@@ -129,4 +130,18 @@ test('snap leaves out trailheads that are far, already there, or have no path, a
     ['', (await ends([HEAD]))?.[1], '', ''], 'a path that starts far from the trailhead is dropped');
   assert.equal((await snap(pts, along, async () => { throw Error('down') })).ends, null);
   assert.equal((await snap(pts, along)).ends, null);
+});
+
+test('headsNear finds the trailheads within 2.5 km, and the list is sorted', () => {
+  /** @type {number[]} */
+  const list = JSON.parse(readFileSync(new URL('../data/trailheads.json', import.meta.url), 'utf8'));
+  assert.ok(list.length > 20000 && list.length % 2 === 0);
+  for (let i = 2; i < list.length; i += 2) assert.ok(list[i] >= list[i - 2], 'sorted by latitude');
+  const sinawava = P(37.2853, -112.9478); // Riverside Walk, Zion
+  const near = headsNear(list, [P(37.2902, -112.9474)]);
+  assert.ok(near.some(h => km(h, sinawava) < 0.05), 'the Temple of Sinawava trailhead');
+  assert.ok(near.every(h => km(h, P(37.2902, -112.9474)) <= 2.5));
+  assert.deepEqual(headsNear(list, [P(0, -150)]), [], 'none in the middle of the Pacific');
+  const tiny = [372000, -1129000, 372400, -1129500, 372410, -1129500, 380000, -1129500];
+  assert.deepEqual(headsNear(tiny, [P(37.24, -112.95)]), [P(37.24, -112.95), P(37.241, -112.95)].map(({ lat, lon }) => ({ lat, lon })));
 });

@@ -112,6 +112,22 @@ export function walks(/** @type {number[]} */ pts) {
   return out;
 }
 
+/** The trailheads within HEAD_KM of any of the spots. list is flat [lat, lon, ...] times SCALE, sorted by latitude. */
+export function headsNear(/** @type {number[]} */ list, /** @type {{lat: number, lon: number}[]} */ spots) {
+  /** @type {{lat: number, lon: number}[]} */
+  const out = [];
+  const n = list.length / 2, dLat = HEAD_KM / 111.1;
+  for (const p of spots) {
+    let lo = 0, hi = n;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (list[2 * m] < (p.lat - dLat) * SCALE) lo = m + 1; else hi = m }
+    for (let i = lo; i < n && list[2 * i] <= (p.lat + dLat) * SCALE; i++) {
+      const h = { lat: list[2 * i] / SCALE, lon: list[2 * i + 1] / SCALE };
+      if (km(p, h) <= HEAD_KM) out.push(h);
+    }
+  }
+  return out;
+}
+
 /** Legs with straight lines everywhere a path would go: for when no path can be looked for. */
 export const straight = (/** @type {number[]} */ pts) => kinds(pts).map(k => k === '' ? '' : null);
 

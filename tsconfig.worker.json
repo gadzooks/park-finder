@@ -10,7 +10,8 @@
     "strict": true,
     // Catches null mistakes without typing every small helper; the entry point is typed in JSDoc
     "noImplicitAny": false,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   "include": ["worker.js", "worker-configuration.d.ts"]
 }
