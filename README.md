@@ -71,6 +71,12 @@ Set it up once:
 4. In GitHub, under Settings > Environments, create `production` and add yourself under Required
    reviewers. Without this, production deploys as soon as QA passes.
 
+Pull requests get the same type check and tests (`.github/workflows/ci.yml`). Dependabot opens weekly
+update PRs (`.github/dependabot.yml`); one whose updates are all patches or minors from 1.0 up merges
+itself once they pass, and so deploys. Others, and exifr or Leaflet (run `npm run vendor` on the PR),
+wait for you. With a `PAT_TOKEN` Dependabot secret (`gh secret set PAT_TOKEN --app dependabot`) the
+merge counts as yours and GitHub Actions updates can merge too; without it, CI starts Deploy itself.
+
 To see which commit is live, open `/version.txt` on either site. Don't also connect the repo to
 Workers Builds in Cloudflare, or every push deploys twice and skips QA.
 

@@ -1,0 +1,28 @@
+# Weekly dependency updates. CI (.github/workflows/ci.yml) merges a PR itself when every update
+# in it is a patch or a minor from 1.0 up and the checks pass; the merge then deploys.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Skip releases younger than a week, so a bad or compromised one has time to be caught.
+    # (Security updates ignore this.)
+    cooldown:
+      default-days: 7
+    groups:
+      # exifr and Leaflet are copied into public/vendor, and a test fails until `npm run vendor`
+      # is run on the PR. Their own group keeps them from holding up the rest.
+      vendored:
+        patterns: [exifr, leaflet]
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types: [minor, patch]

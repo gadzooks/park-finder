@@ -8,6 +8,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `public/index.html`: markup and CSS
 - `public/about.html`: the landing page at `/about`, a plain page with no script but the theme. Its signs and stamps
   are copies of what `sign()` and `stamp()` draw, and its theme colours are copied from `index.html`: keep them in step
+- `public/start.html`: a shorter landing page at `/start` (hero, benefits, how it works, facts, FAQ, closing call) with
+  one action, Start the quiz. Not linked yet. Its signs, stamp and theme colours are copies from `about.html`: keep them
+  in step. Its FAQ has a `[PLACEHOLDER]` for pricing
 - `public/app.js`: all page code, with the quiz (`TREE`) and park list (`PARKS`). A module, type checked
   with looser settings (`tsconfig.page.json`); `types/page.d.ts` describes the globals `guide.js` leaves
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
@@ -26,6 +29,9 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `worker.js`: passkey accounts, the R2 API, and `/api/match`, which snaps routes to paths through Valhalla
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
+- `.github/workflows/ci.yml`: type check and tests on every pull request. A Dependabot PR
+  (`.github/dependabot.yml`, weekly) merges itself once they pass if every update is a patch or a minor
+  from 1.0 up, and so deploys. exifr and Leaflet come in their own PR, which needs `npm run vendor`
 - `.github/workflows/trailheads.yml`: monthly, rebuilds `data/trailheads.json`, commits it to `main` if it changed and
   starts Deploy (a push made by a workflow doesn't start one itself)
 
@@ -97,7 +103,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   them there, once per tab (it marks the tab in `sessionStorage`, so its links go into the app). Links to a park, a
   passport or a share link go straight in. It shows the main features in the same colours, font and
   drawings, laid out more like a product page. It opens in the theme chosen in the app; its theme buttons only preview.
-  When a main feature changes, change its section there too.
+  When a main feature changes, change its section there too, and on `/start` if it is mentioned there.
 - Type is the "National Park" Google font. Motion is small and off under `prefers-reduced-motion`.
 
 ## Behaviour to keep
