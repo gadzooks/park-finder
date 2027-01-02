@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 10
     environment: { name: qa, url: "https://qa-nps.weekendwanderings.com" }
     steps: &steps
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
