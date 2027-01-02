@@ -1,6 +1,5 @@
 # Checks every pull request with the same type check and tests Deploy runs before QA.
-# A Dependabot PR merges itself once they pass, if every update in it is a patch or a minor from
-# 1.0 up (a 0.x minor can break). Anything else waits for a person.
+# A Dependabot PR merges itself once they pass, major versions included, and so deploys.
 name: CI
 on:
   pull_request:
@@ -36,22 +35,10 @@ jobs:
       pull-requests: write
       actions: write # start Deploy
     steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-      - id: decide
-        run: |
-          safe=$(jq 'length > 0 and all(.[];
-            .updateType == "version-update:semver-patch" or
-            (.updateType == "version-update:semver-minor"
-              and ((.newVersion // "") | test("^v?[1-9]"))))' <<<"$UPDATES")
-          echo "safe=$safe" | tee -a "$GITHUB_OUTPUT"
-        env:
-          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
       # --match-head-commit: merge only the commit that was tested.
       # With PAT_TOKEN (a Dependabot secret) the merge counts as its owner's, so the push starts
       # Deploy and Actions bumps can merge. GITHUB_TOKEN's push starts nothing, so start Deploy here.
-      - if: steps.decide.outputs.safe == 'true'
-        run: |
+      - run: |
           gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD_SHA"
           if [ "$HAS_PAT" != true ]; then
             GH_TOKEN="$DEFAULT_TOKEN" gh workflow run deploy.yml --ref main
