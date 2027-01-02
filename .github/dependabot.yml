@@ -1,5 +1,5 @@
-# Weekly dependency updates. CI (.github/workflows/ci.yml) merges a PR itself when every update
-# in it is a patch or a minor from 1.0 up and the checks pass; the merge then deploys.
+# Weekly dependency updates. CI (.github/workflows/ci.yml) merges each PR itself once the type
+# check, unit tests and e2e pass, major versions included; the merge then deploys.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,6 +10,10 @@ updates:
     # (Security updates ignore this.)
     cooldown:
       default-days: 7
+    ignore:
+      # Its major follows Node's, and the Workers and CI run Node 24. Bump it with Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       # exifr and Leaflet are copied into public/vendor, and a test fails until `npm run vendor`
       # is run on the PR. Their own group keeps them from holding up the rest.

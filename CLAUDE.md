@@ -30,8 +30,8 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
 - `wrangler.jsonc`: Cloudflare settings for production, with QA under `env.qa`
 - `.github/workflows/deploy.yml`: push to `main` goes to QA, then production
 - `.github/workflows/ci.yml`: type check and tests on every pull request. A Dependabot PR
-  (`.github/dependabot.yml`, weekly) merges itself once they pass if every update is a patch or a minor
-  from 1.0 up, and so deploys. exifr and Leaflet come in their own PR, which needs `npm run vendor`
+  (`.github/dependabot.yml`, weekly) merges itself once they pass, major versions included, and so deploys
+  (`@types/node` majors aren't offered: bump it with Node). exifr and Leaflet come in their own PR, which needs `npm run vendor`
 - `.github/workflows/trailheads.yml`: monthly, rebuilds `data/trailheads.json`, commits it to `main` if it changed and
   starts Deploy (a push made by a workflow doesn't start one itself)
 
