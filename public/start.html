@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>National park finder: find your next US national park in a few questions</title>
+<meta name="description" content="Answer a few questions and land on one of the 64 US national parks that fits your trip. See when to go, pack the ones you want to see and keep a passport of the ones you have.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Find your next national park">
+<meta property="og:description" content="Answer a few questions and land on one of 64 US national parks.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;800&display=swap">
+<script>/* The theme chosen in the app (saved by app.js as parks.look), or night in dark mode. Marks the tab, so its
+   links into the app go to the app, not to /about (see index.html). Same as about.html */
+try{sessionStorage.setItem('parks.about','1');document.documentElement.dataset.look=JSON.parse(localStorage.getItem('parks.look')||'null')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'trail')}catch{}</script>
+<style>
+/* Theme colours: keep in step with index.html and about.html */
+:root,[data-look=trail]{color-scheme:light;--sky:#8fcbd6;--glow:#fbe3b0;--far:#7fa79a;--mid:#4c7a55;--near:#24452f;--bg:#fffdf7;--ink:#2b2118;--soft:#6a5b4c;--line:#dccfb8;--card:#f4ead6;--wood:#5a3822;--sand:#f7e3c0;--hot:#b8450f;--on:#fff}
+[data-look=night]{color-scheme:dark;--sky:#1b2a5c;--glow:#8a5fa0;--far:#3b4680;--mid:#25305f;--near:#111838;--bg:#111838;--ink:#eef0ff;--soft:#b3b9dd;--line:#38427a;--card:#1f2850;--wood:#3a2b5e;--sand:#f1e6ff;--hot:#ffb4d2;--on:#2a1030}
+[data-look=desert]{color-scheme:light;--sky:#f0866a;--glow:#ffd98a;--far:#c9566a;--mid:#94385a;--near:#5b1f45;--bg:#ffe9d6;--ink:#3d1230;--soft:#7a4560;--line:#efc3a8;--card:#ffd9bd;--wood:#74264a;--sand:#ffeccb;--hot:#a52a1f;--on:#fff}
+[data-look=glacier]{color-scheme:light;--sky:#4ea9d8;--glow:#e2f6ff;--far:#a9d6ea;--mid:#3b87ad;--near:#0f4a68;--bg:#fff;--ink:#0b2c3d;--soft:#456674;--line:#bfdfec;--card:#e0f3fb;--wood:#0f4a68;--sand:#eefaff;--hot:#0b6a8f;--on:#fff}
+
+/* Base: as in about.html */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "National Park",Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure,ul,ol{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:1120px;margin:auto;padding-inline:20px}
+@media(min-width:768px){.wrap{padding-inline:32px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:2px solid transparent;border-radius:10px;font-weight:700;line-height:1.2;text-decoration:none;transition:translate .15s,box-shadow .15s}
+.btn:hover{translate:0 -2px;box-shadow:0 6px 16px #0002}
+.main{background:var(--hot);color:var(--on)}.plain{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.kick{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hot)}
+.more{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--hot);font-weight:700;text-decoration:none}
+.more::after{content:"→";transition:translate .15s}.more:hover::after{translate:4px 0}
+.section{padding-block:64px}
+.intro{display:grid;gap:12px;max-width:40em;margin-bottom:36px}
+.intro h2{font-size:clamp(30px,6vw,44px)}
+.intro p{color:var(--soft);font-size:18px}
+@media(min-width:900px){.section{padding-block:96px}}
+
+/* 1. Hero: the app's sky, hills and signs. The words and button come first, so they fit a phone's first screen */
+.hero{position:relative;isolation:isolate;background:linear-gradient(var(--sky),var(--glow) 80%);overflow:hidden}
+.land{position:absolute;inset:auto 0 0;width:100%;height:150px;z-index:-1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+.plaque{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:800;background:var(--wood);color:var(--sand);padding:8px 12px;border-radius:6px;text-decoration:none;white-space:nowrap}
+.top .btn{min-height:44px;padding-inline:14px;font-size:15px}
+.lead{display:grid;gap:36px;padding-block:20px 24px}
+.pitch{display:grid;gap:16px;justify-items:start}
+.hero .kick{color:var(--ink)}
+.pitch h1{font-size:clamp(32px,8.5vw,60px);letter-spacing:-.01em}
+.lede{font-size:19px;max-width:32em}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.quiet{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;text-underline-offset:4px}
+.fine{font-size:16px;color:var(--ink)}
+.signs{display:flex;justify-content:center;align-items:end;gap:2%}
+.post{position:relative;flex:0 1 31%}.post svg{display:block;width:100%;height:auto}
+.post::after{content:"";position:absolute;z-index:-1;left:50%;top:90%;width:7%;height:90px;margin-left:-3.5%;background:#5a3822;border-radius:2px}
+.post:nth-child(1){rotate:-5deg;margin-bottom:22px}.post:nth-child(2){flex-basis:38%;rotate:2deg;margin-bottom:46px}.post:nth-child(3){rotate:6deg;margin-bottom:14px}
+@media(min-width:900px){
+  .top{padding-block:20px}.plaque{font-size:20px;padding:9px 14px}
+  .lead{grid-template-columns:1.1fr 1fr;align-items:start;padding-block:64px 250px}
+  .hero>.land{height:250px}
+  .signs{align-self:end;margin:0 -24px -190px 0}.post{flex-basis:33%}.post:nth-child(2){flex-basis:42%;margin-bottom:70px}
+}
+
+/* 2. Benefits: ruled rows, each with a small drawing in the app's own shapes */
+.gains{list-style:none;padding:0;display:grid}
+.gains li{display:grid;grid-template-columns:88px 1fr;gap:18px;align-items:start;padding-block:24px;border-top:1px solid var(--line)}
+.gains h3{font-size:22px;margin-bottom:6px}.gains p{color:var(--soft)}
+/* Night’s wood is too close to its cards, so the drawings use the glow there */
+[data-look=night] .art{--bag:var(--glow)}
+.art{--bag:var(--wood);display:grid;place-items:center;height:88px;border-radius:16px;background:var(--card)}
+.art svg{display:block;width:76px;height:76px;rotate:-6deg}
+.tags{display:grid;gap:6px;justify-items:start}
+.tags span{background:var(--hot);color:var(--on);font-size:14px;font-weight:800;line-height:1.5;padding:2px 20px 2px 14px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,6px 50%)}
+.tags span+span{background:var(--bag);color:var(--sand);translate:10px 0}
+.cal{display:grid;grid-template-columns:repeat(3,20px);gap:3px}
+.cal i{height:16px;border:2px solid var(--line);border-radius:4px;background:var(--bg)}.cal .on{background:var(--hot);border-color:var(--hot)}
+.pack{position:relative;width:52px;height:54px;margin-top:12px;border-radius:22px 22px 10px 10px;background:var(--bag);color:var(--sand);display:grid;place-items:center;font-weight:800;font-size:20px}
+.pack::before{content:"";position:absolute;top:-12px;left:50%;width:26px;height:16px;margin-left:-13px;border:5px solid var(--bag);border-bottom:0;border-radius:12px 12px 0 0}
+@media(min-width:768px){
+  .gains{grid-template-columns:1fr 1fr;column-gap:48px}
+  .gains li{grid-template-columns:104px 1fr;gap:22px;padding-block:32px}.art{height:104px}
+}
+
+/* 3. How it works: three stops on a trail, down the page on phones and across it on wide screens */
+.how{background:var(--card)}
+.trail{list-style:none;padding:0;display:grid;gap:32px;position:relative;counter-reset:step}
+.trail::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;border-left:4px dashed var(--soft);opacity:.5}
+.trail li{position:relative;padding-left:72px;counter-increment:step}
+.trail li::before{content:counter(step);position:absolute;left:0;top:-4px;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--wood);color:var(--sand);font-size:22px;font-weight:800;box-shadow:0 0 0 6px var(--card)}
+.trail h3{font-size:22px;margin-bottom:6px}.trail p{color:var(--soft)}
+.how .ctas{margin-top:40px}
+@media(min-width:900px){
+  .trail{grid-template-columns:repeat(3,1fr);gap:40px}
+  .trail::before{left:25px;right:25px;top:23px;bottom:auto;border-left:0;border-top:4px dashed var(--soft)}
+  .trail li{padding:76px 0 0}
+}
+
+/* 4. Proof: plain facts on wood, no quotes */
+.proof{background:var(--wood);color:var(--sand)}
+.proof .kick{color:var(--sand)}.proof .intro{margin-bottom:28px}
+.facts{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;padding-block:28px;border-block:1px solid color-mix(in srgb,var(--sand) 30%,transparent)}
+.facts b{display:block;font-size:44px;line-height:1.1}.facts span{font-size:16px}
+.proof .notes{display:grid;gap:10px;margin-top:28px;font-size:17px}
+.proof a{color:inherit;font-weight:700;text-underline-offset:4px}
+.proof .notes a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:768px){.facts{grid-template-columns:repeat(4,1fr)}}
+
+/* 5. FAQ: plain details, no script */
+.faq{max-width:46em}
+.faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding-block:12px;font-size:19px;font-weight:700;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--card);color:var(--hot);font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 48px 20px 0;color:var(--soft)}
+
+/* 6. Closing call and footer: as in about.html */
+.end{position:relative;isolation:isolate;background:linear-gradient(var(--glow),var(--sky));text-align:center;padding-block:72px 150px;overflow:hidden}
+.end .land{height:130px}
+.end h2{font-size:clamp(34px,8vw,56px)}.end p{font-size:19px;margin:14px auto 24px;max-width:28em}.end .ctas{justify-content:center}
+footer{background:var(--near);color:var(--sand);font-size:16px;padding-block:28px calc(28px + env(safe-area-inset-bottom))}
+footer .wrap{display:grid;gap:10px}footer a{color:inherit}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+footer p{opacity:.85}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap top"><a class="plaque" href="/">National park finder</a><a class="btn plain" href="/">Open the app</a></div>
+  <div class="wrap lead">
+    <div class="pitch">
+      <p class="kick">For your next park trip</p>
+      <h1>Find your next national park in a few questions</h1>
+      <p class="lede">Answer a few questions and land on one of the 64 US national parks that fits your trip.</p>
+      <div class="ctas"><a class="btn main" href="/">Start the quiz</a><a class="quiet" href="/#passport/sample">See an example passport</a></div>
+      <p class="fine">No account needed to explore.</p>
+    </div>
+    <div class="signs" aria-hidden="true"><div class="post"><svg viewBox="0 0 120 84" aria-hidden="true"><clipPath id="c0"><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z"/></clipPath><g clip-path="url(#c0)"><rect fill="#9fd3e6" x="0" y="0" width="120" height="70"/><circle fill="#fff3c4" cx="67.1339991777828" cy="22.34713122171682" r="7"/><path fill="#e9ae7c" d="M0 48Q30 44 60 48T120 48V70H0z" /><path fill="#cc6236" d="M22 62Q20 14 60 14T100 62H82Q82 30 60 30T40 62z" /><path fill="#a2452a" d="M60 14Q100 14 100 62H92Q92 22 60 14z" /><path fill="#b65a35" d="M0 60Q30 57 60 60T120 60V70H0z" /><rect y="61" width="120" height="30" fill="#5a3822"/></g><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z" fill="none" stroke="#5a3822" stroke-width="2.500"/><g fill="#fbe9cb" text-anchor="middle" font-weight="800" font-size="12.5"><text x="60" y="75">Arches</text></g></svg></div><div class="post"><svg viewBox="0 0 120 84" aria-hidden="true"><clipPath id="c1"><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z"/></clipPath><g clip-path="url(#c1)"><rect fill="#9fd3e6" x="0" y="0" width="120" height="70"/><circle fill="#fff3c4" cx="77.20812200252345" cy="19.211832934623505" r="7"/><polygon fill="#6f8a94" points="-19.046132679584495 62 20.953867320415505 22 60.953867320415505 62"/><polygon fill="#547078" points="20.953867320415505 22 60.953867320415505 62 26.953867320415505 62"/><polygon fill="#fff" points="8.153867320415504 34.8 20.953867320415505 22 33.75386732041551 34.8 24.953867320415505 31.6 17.753867320415505 37.36"/><polygon fill="#7d98a1" points="40.9538673204155 62 78.9538673204155 18 116.9538673204155 62"/><polygon fill="#5c7881" points="78.9538673204155 18 116.9538673204155 62 84.6538673204155 62"/><polygon fill="#fff" points="66.7938673204155 32.08 78.9538673204155 18 91.1138673204155 32.08 82.7538673204155 28.560000000000002 75.91386732041549 34.896"/><rect fill="#2b7fae" x="0" y="46" width="120" height="24"/><rect fill="#7cc0dc" x="39.78549581476743" y="50" width="34" height="1.4"/><rect fill="#7cc0dc" x="59.885439197479485" y="54" width="26" height="1.4"/><polygon fill="#1f4530" points="-4.700312203071226 48 -1.6270223886831767 37.02396494861411 1.4462674257048727 48"/><polygon fill="#1f4530" points="8.710486234700388 48 10.85891408760408 40.32704338248681 13.007341940507773 48"/><polygon fill="#1f4530" points="13.19652675435967 48 16.30403252035352 36.90176512145054 19.41153828634737 48"/><polygon fill="#1f4530" points="22.999064429668778 48 25.737112733377234 38.22125605818408 28.47516103708569 48"/><polygon fill="#1f4530" points="31.711576488936476 48 34.05565038988665 39.62830749660652 36.39972429083683 48"/><polygon fill="#1f4530" points="45.1364166589849 48 48.20171886623845 37.05249211695161 51.267021073492 48"/><polygon fill="#1f4530" points="50.74374021613034 48 53.737935910273386 37.30644394948913 56.73213160441643 48"/><polygon fill="#1f4530" points="62.97965508943587 48 66.07743919698116 36.936485330195396 69.17522330452645 48"/><polygon fill="#1f4530" points="71.82712909500982 48 73.8342277208789 40.831790621896175 75.84132634674798 48"/><polygon fill="#1f4530" points="83.78035660877805 48 85.8702801315298 40.53598741874377 87.96020365428154 48"/><polygon fill="#1f4530" points="90.79337417320362 48 93.85362987217053 37.07051536083246 96.91388557113744 48"/><polygon fill="#1f4530" points="101.09355445865921 48 104.00290219038143 37.60947238670637 106.91224992210365 48"/><polygon fill="#1f4530" points="110.68020837102202 48 113.56602627050985 37.69350750182919 116.45184416999768 48"/><polygon fill="#1f4530" points="115.45940786257825 48 117.62588900915621 40.26256733365011 119.79237015573418 48"/><rect y="61" width="120" height="30" fill="#5a3822"/></g><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z" fill="none" stroke="#5a3822" stroke-width="2.500"/><g fill="#fbe9cb" text-anchor="middle" font-weight="800" font-size="12.5"><text x="60" y="75">Glacier</text></g></svg></div><div class="post"><svg viewBox="0 0 120 84" aria-hidden="true"><clipPath id="c2"><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z"/></clipPath><g clip-path="url(#c2)"><rect fill="#9fd3e6" x="0" y="0" width="120" height="70"/><polygon fill="#2f6242" points="-3.7925774695596557 50 0.09352628285695186 36.12105802708355 3.9796300352735594 50"/><polygon fill="#2f6242" points="9.123437364144493 50 12.947152743514739 36.34387364510627 16.770868122884984 50"/><polygon fill="#2f6242" points="19.921711299661496 50 23.974450417232063 35.52593172296227 28.02718953480263 50"/><polygon fill="#2f6242" points="30.347085939224044 50 34.15487173287298 36.40076502268238 37.96265752652191 50"/><polygon fill="#2f6242" points="38.735801916267796 50 42.21544687396465 37.57269657965409 45.69509183166151 50"/><polygon fill="#2f6242" points="49.78151484684412 50 54.27852804857492 33.93923856524715 58.77554125030572 50"/><polygon fill="#2f6242" points="60.748580213460656 50 64.78377450408335 35.588591819204666 68.81896879470605 50"/><polygon fill="#2f6242" points="71.10286515534226 50 75.1098889012232 35.68920090756807 79.11691264710414 50"/><polygon fill="#2f6242" points="83.8778218933244 50 88.64445284703615 32.97631802245803 93.4110838007479 50"/><polygon fill="#2f6242" points="93.00355221143244 50 97.34438665142572 34.49701985716681 101.68522109141901 50"/><polygon fill="#2f6242" points="103.0779656825163 50 107.02284674584575 35.91113905953762 110.96772780917522 50"/><polygon fill="#2f6242" points="117.29133257211714 50 122.13070830103509 32.71651525386447 126.97008402995303 50"/><path fill="#fff" d="M45.79053363520211 54Q42.79053363520211 30 34.79053363520211 24 34.79053363520211 12 45.79053363520211 14 50.79053363520211 4 58.79053363520211 13 68.79053363520211 16 60.79053363520211 26 53.79053363520211 34 52.79053363520211 54z" /><path fill="#dcc39a" d="M0 54Q30 51 60 54T120 54V70H0z" /><ellipse cx="48.79053363520211" cy="57" rx="26" ry="5" fill="#e8893a"/><ellipse cx="48.79053363520211" cy="57" rx="19" ry="3.4" fill="#2fa9b8"/><rect y="61" width="120" height="30" fill="#5a3822"/></g><path d="M5 15Q4 10 10 9.500L108 1Q116 0 115 8L105 75Q104 81 97 81H23Q16 81 15 75z" fill="none" stroke="#5a3822" stroke-width="2.500"/><g fill="#fbe9cb" text-anchor="middle" font-weight="800" font-size="12"><text x="60" y="75">Yellowstone</text></g></svg></div></div>
+  </div>
+  <svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 220 130 110 210 170 340 40 470 180 560 120 700 210 850 70 960 170 1060 100 1200 200V400H0z"/>
+    <path fill="var(--bg)" opacity=".55" d="M340 40 296 86 326 80 344 98 366 78 390 94zM850 70 812 108 842 100 858 118 876 98 893 109z"/>
+    <path fill="var(--mid)" d="M0 270C150 200 260 290 420 250S700 180 860 250 1090 280 1200 220V400H0z"/>
+    <path fill="var(--near)" d="M0 345C200 300 380 360 600 335S1000 310 1200 345V400H0z"/>
+  </svg>
+</header>
+
+<main>
+<section class="section wrap" aria-labelledby="why">
+  <div class="intro"><p class="kick">Why it helps</p><h2 id="why">Less research. More parks.</h2>
+    <p>One place to choose a park, know when to go, keep a list of the ones you want to see and remember the ones you have.</p></div>
+  <ul class="gains">
+    <li><div class="art" aria-hidden="true"><div class="tags"><span>Yes</span><span>No</span></div></div>
+      <div><h3>Choose without the research</h3><p>Each answer narrows the 64 parks. The ones that still fit sit under the question, so you can open any of them at any point.</p></div></li>
+    <li><div class="art" aria-hidden="true"><div class="cal"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div></div>
+      <div><h3>Know when to go</h3><p>Every park page covers all four seasons with a reason for each. The best ones are marked, and unsafe ones say so.</p></div></li>
+    <li><div class="art" aria-hidden="true"><div class="pack">4</div></div>
+      <div><h3>Keep a list of someday parks</h3><p>Tap Pack and a park drops into your backpack. When you can’t decide, Pick my next trip chooses for you.</p></div></li>
+    <li><div class="art" aria-hidden="true"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="s11"><circle cx="60" cy="60" r="35"/></clipPath><path id="s11t" d="M16 60a44 44 0 0 1 88 0"/><path id="s11b" d="M9 60a51 51 0 0 0 102 0"/></defs><circle cx="60" cy="60" r="57" fill="#fbf3e2" stroke="#b8450f" stroke-width="3"/><circle cx="60" cy="60" r="53" fill="none" stroke="#b8450f" stroke-dasharray="2 3"/><g clip-path="url(#s11)"><g transform="translate(-2 23) scale(1.04)"><rect fill="#9fd3e6" x="0" y="0" width="120" height="70"/><path fill="#6f9b7f" d="M0 42Q30 37 60 42T120 42V70H0z" /><polygon fill="#a86a4b" points="0 14 34 18 44 70 0 70"/><polygon fill="#7d4a36" points="24 17 34 18 44 70 34 70"/><polygon fill="#c07c58" points="120 10 84 16 72 70 120 70"/><polygon fill="#94583f" points="84 16 94 14 84 70 72 70"/><path fill="#3c97b4" d="M44 70Q58 52 56 40H62Q66 54 74 70z" /></g></g><circle cx="60" cy="60" r="35" fill="none" stroke="#b8450f" stroke-width="2.500"/><g fill="#b8450f" font-weight="800" text-anchor="middle"><text font-size="10.5" letter-spacing=".6"><textPath href="#s11t" startOffset="50%">ZION</textPath></text><text font-size="9" font-weight="600"><textPath href="#s11b" startOffset="50%">14 MAR 2024</textPath></text></g><circle cx="11" cy="60" r="2" fill="#b8450f"/><circle cx="109" cy="60" r="2" fill="#b8450f"/></svg></div>
+      <div><h3>Remember where you’ve been</h3><p>Log a visit by date, year or decade, or add trips from your photos. The photos never leave your phone.</p></div></li>
+  </ul>
+</section>
+
+<section class="section how" aria-labelledby="steps"><div class="wrap">
+  <div class="intro"><p class="kick">How it works</p><h2 id="steps">Three steps from “where?” to “we’ve been”</h2></div>
+  <ol class="trail">
+    <li><h3>Answer a few questions</h3><p>Canyons or caves, glaciers or coast, a drive from the lower 48 or not. Go back a step or start over any time.</p></li>
+    <li><h3>Open a park’s page</h3><p>See what makes it special, the best seasons to go, and links to the official site for fees, hours and closures.</p><a class="more" href="/#zion">See Zion’s page</a></li>
+    <li><h3>Pack it, then log it</h3><p>Pack the park for later. When you’ve been, add the visit to your passport and share it with a link.</p></li>
+  </ol>
+  <div class="ctas"><a class="btn main" href="/">Start the quiz</a></div>
+</div></section>
+
+<section class="section proof" aria-labelledby="inside"><div class="wrap">
+  <div class="intro"><p class="kick">What’s inside</p><h2 id="inside">See it all before you sign up</h2></div>
+  <ul class="facts">
+    <li><b>64</b><span>national parks</span></li>
+    <li><b>4</b><span>ways to find one: quiz, search, map and months</span></li>
+    <li><b>4</b><span>seasons described for every park</span></li>
+    <li><b>0</b><span>photos uploaded</span></li>
+  </ul>
+  <div class="notes">
+    <p><a href="/#passport/sample">Open an example passport</a>, filled with made-up trips.</p>
+    <p>The quiz questions are adapted from the flowchart shared in r/nationalparks.</p>
+  </div>
+</div></section>
+
+<section class="section wrap" aria-labelledby="faq">
+  <div class="intro"><p class="kick">Questions</p><h2 id="faq">Good to know</h2></div>
+  <div class="faq">
+    <details><summary>Do I need an account?</summary><p>Not to explore. The quiz, search, park pages, themes and backpack all work signed out. You only need one to log visits, and the visit you were adding is saved once you sign up.</p></details>
+    <details><summary>What happens to my photos?</summary><p>Your phone reads when and where each photo was taken and matches it to a park. The photos are never uploaded. Only the park and the trip’s first day are saved, plus a route of the trip if you choose to keep one.</p></details>
+    <details><summary>How do I sign in?</summary><p>With a passkey: Face ID, a fingerprint or your device’s PIN. There’s no password and no email address.</p></details>
+    <details><summary>Can I log trips from years ago?</summary><p>Yes. Use the exact date if you know it, or just the year, the decade or “not sure”.</p></details>
+    <details><summary>Where do I find fees, hours and closures?</summary><p>Each park page links to the park’s official site. We leave those details out here because they change often.</p></details>
+    <details><summary>Does it cost anything?</summary><p>It’s free for now. The quiz, search and park pages work without an account.</p></details>
+    <details><summary>Is this the National Park Service’s site?</summary><p>No. It’s an independent site and is not affiliated with the National Park Service.</p></details>
+  </div>
+</section>
+</main>
+
+<section class="end" aria-labelledby="go">
+  <div class="wrap"><h2 id="go">Where to next?</h2><p>A few questions from now, you could have a plan.</p>
+    <div class="ctas"><a class="btn main" href="/">Start the quiz</a></div></div>
+  <svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 220 130 110 210 170 340 40 470 180 560 120 700 210 850 70 960 170 1060 100 1200 200V400H0z"/>
+    <path fill="var(--mid)" d="M0 270C150 200 260 290 420 250S700 180 860 250 1090 280 1200 220V400H0z"/>
+    <path fill="var(--near)" d="M0 345C200 300 380 360 600 335S1000 310 1200 345V400H0z"/>
+  </svg>
+</section>
+<footer><div class="wrap">
+  <nav aria-label="Pages"><a href="/">Quiz</a><a href="/#passport">Passport</a><a href="/#photos">Add from photos</a><a href="/about">About this site</a></nav>
+  <p>Questions adapted from the flowchart shared in r/nationalparks. Signs drawn for this page. Not affiliated with the National Park Service.</p>
+</div></footer>
+</body>
+</html>

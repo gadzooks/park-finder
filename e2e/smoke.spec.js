@@ -119,6 +119,23 @@ test('the about page fits the screen in every theme and leads into the app', asy
   await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
 });
 
+test('the start page fits the screen in every theme, with its button above the fold', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/start.html');
+  for (const look of ['trail', 'night', 'desert', 'glacier']) { // no theme buttons here: it follows the app's choice
+    await page.evaluate(l => localStorage.setItem('parks.look', JSON.stringify(l)), look);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-look', look);
+    await fits(page);
+  }
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  const start = page.getByRole('link', { name: 'Start the quiz' }).first();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.click();
+  await expect(page.locator('#quiz h2')).toHaveText('Do you want to visit a national park?');
+});
+
 test('a first visit signed out starts on the about page, once per tab', async ({ page }) => {
   await page.goto('/#zion'); // a link to a park goes straight in
   await expect(page.locator('#park-name')).toHaveText('Zion');

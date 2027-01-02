@@ -10,7 +10,7 @@ https://nps.weekendwanderings.com. See `README.md` for setup and deployment.
   are copies of what `sign()` and `stamp()` draw, and its theme colours are copied from `index.html`: keep them in step
 - `public/start.html`: a shorter landing page at `/start` (hero, benefits, how it works, facts, FAQ, closing call) with
   one action, Start the quiz. Not linked yet. Its signs, stamp and theme colours are copies from `about.html`: keep them
-  in step. Its FAQ has a `[PLACEHOLDER]` for pricing
+  in step. Its FAQ says it is free for now
 - `public/app.js`: all page code, with the quiz (`TREE`) and park list (`PARKS`). A module, type checked
   with looser settings (`tsconfig.page.json`); `types/page.d.ts` describes the globals `guide.js` leaves
 - `public/guide.js`: per-park facts, seasons and links, as plain text blocks
