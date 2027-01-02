@@ -1,0 +1,65 @@
+# Checks every pull request with the same type check and tests Deploy runs before QA.
+# A Dependabot PR merges itself once they pass, if every update in it is a patch or a minor from
+# 1.0 up (a 0.x minor can break). Anything else waits for a person.
+name: CI
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  dependabot-merge:
+    needs: check
+    # `actor` too: if a person pushes to Dependabot's branch, don't merge it for them.
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # merge
+      pull-requests: write
+      actions: write # start Deploy
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - id: decide
+        run: |
+          safe=$(jq 'length > 0 and all(.[];
+            .updateType == "version-update:semver-patch" or
+            (.updateType == "version-update:semver-minor"
+              and ((.newVersion // "") | test("^v?[1-9]"))))' <<<"$UPDATES")
+          echo "safe=$safe" | tee -a "$GITHUB_OUTPUT"
+        env:
+          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
+      # --match-head-commit: merge only the commit that was tested.
+      # With PAT_TOKEN (a Dependabot secret) the merge counts as its owner's, so the push starts
+      # Deploy and Actions bumps can merge. GITHUB_TOKEN's push starts nothing, so start Deploy here.
+      - if: steps.decide.outputs.safe == 'true'
+        run: |
+          gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          if [ "$HAS_PAT" != true ]; then
+            GH_TOKEN="$DEFAULT_TOKEN" gh workflow run deploy.yml --ref main
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
+          DEFAULT_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
+          PR: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
